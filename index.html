@@ -307,6 +307,10 @@
                 </div>
                 <h2 class="text-lg font-bold">ছবি পাঠান (Send Photo)</h2>
                 <p class="text-xs text-slate-400">CIN: <span id="customer-cin-label" class="text-indigo-400 font-mono font-bold"></span> • Session: <span id="customer-session-label" class="text-emerald-400 font-mono"></span></p>
+                <div id="mobile-conn-status" class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[11px] font-medium">
+                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span>PC-এর সাথে কানেক্ট হচ্ছে...</span>
+                </div>
             </div>
 
             <div class="grid grid-cols-2 gap-3">
@@ -515,6 +519,15 @@
         }
 
         const localChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(`qr_studio_${sessionId}`) : null;
+        const peerIceConfig = {
+            config: {
+                iceServers: [
+                    { urls: 'stun:stun.l.google.com:19302' },
+                    { urls: 'stun:stun1.l.google.com:19302' },
+                    { urls: 'stun:global.stun.twilio.com:3478' }
+                ]
+            }
+        };
         const isSandboxPreview =
             ['blob:', 'about:', 'data:', 'file:'].includes(window.location.protocol) ||
             window.location.href.startsWith('about:') ||
@@ -531,6 +544,84 @@
             const previewImg = document.getElementById('customer-preview-img');
             const imgWrap = document.getElementById('customer-img-wrap');
             const successBox = document.getElementById('customer-success-box');
+            const statusBadge = document.getElementById('mobile-conn-status');
+
+            function setMobileStatus(text, tone = 'amber') {
+                if (!statusBadge) return;
+                const styles = {
+                    amber: 'bg-amber-500/15 border-amber-500/40 text-amber-300',
+                    green: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300',
+                    red: 'bg-rose-500/15 border-rose-500/40 text-rose-300'
+                };
+                const dot = {
+                    amber: 'bg-amber-400 animate-pulse',
+                    green: 'bg-emerald-400',
+                    red: 'bg-rose-400'
+                };
+                statusBadge.className = `mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-medium ${styles[tone]}`;
+                statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full ${dot[tone]}"></span><span>${text}</span>`;
+            }
+
+            function connectToStudio() {
+                return new Promise((resolve) => {
+                    if (isSandboxPreview || typeof Peer === 'undefined') {
+                        setMobileStatus('Local Test Mode Ready', 'green');
+                        resolve(false);
+                        return;
+                    }
+                    if (peerConn && isPeerConnected && peerConn.open) {
+                        resolve(true);
+                        return;
+                    }
+                    setMobileStatus('PC-এর সাথে কানেক্ট হচ্ছে...', 'amber');
+                    const initConnect = () => {
+                        try {
+                            peerConn = senderPeer.connect(peerServerId, { reliable: true });
+                            const timeout = setTimeout(() => {
+                                if (!isPeerConnected) {
+                                    setMobileStatus('PC পাওয়া যায়নি (পিসিতে পেজ খোলা আছে কি না দেখুন)', 'red');
+                                    resolve(false);
+                                }
+                            }, 8000);
+                            peerConn.on('open', () => {
+                                clearTimeout(timeout);
+                                isPeerConnected = true;
+                                setMobileStatus('PC Connected ✓ ছবি পাঠাতে প্রস্তুত', 'green');
+                                resolve(true);
+                            });
+                            peerConn.on('close', () => {
+                                isPeerConnected = false;
+                                setMobileStatus('কানেকশন বিচ্ছিন্ন হয়েছে', 'red');
+                            });
+                            peerConn.on('error', () => {
+                                clearTimeout(timeout);
+                                isPeerConnected = false;
+                                setMobileStatus('কানেকশন এরর! আবার চেষ্টা করুন', 'red');
+                                resolve(false);
+                            });
+                        } catch {
+                            setMobileStatus('কানেকশন এরর!', 'red');
+                            resolve(false);
+                        }
+                    };
+                    if (!senderPeer || senderPeer.destroyed) {
+                        try {
+                            senderPeer = new Peer(undefined, peerIceConfig);
+                            senderPeer.on('open', initConnect);
+                            senderPeer.on('error', () => {
+                                setMobileStatus('সার্ভার কানেক্ট হয়নি! নেট চেক করুন', 'red');
+                                resolve(false);
+                            });
+                        } catch {
+                            resolve(false);
+                        }
+                    } else if (senderPeer.open) {
+                        initConnect();
+                    } else {
+                        senderPeer.once('open', initConnect);
+                    }
+                });
+            }
 
             async function handleCustomerFile(file) {
                 if (!file || !file.type.startsWith('image/')) {
@@ -545,7 +636,7 @@
                 previewBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
                 try {
-                    pendingDataUrl = await compressImage(file, 1000, 0.78);
+                    pendingDataUrl = await compressImage(file, 900, 0.72);
                 } catch {
                     const reader = new FileReader();
                     reader.onload = (ev) => { pendingDataUrl = ev.target.result; };
@@ -554,15 +645,7 @@
                 showToast(`ছবি রেডি (${activeCin})! Send বাটনে চাপ দিন।`, 'success');
             }
 
-            if (!isSandboxPreview && typeof Peer !== 'undefined') {
-                try {
-                    senderPeer = new Peer();
-                    senderPeer.on('open', () => {
-                        peerConn = senderPeer.connect(peerServerId, { reliable: true });
-                        peerConn.on('open', () => { isPeerConnected = true; });
-                    });
-                } catch {}
-            }
+            connectToStudio();
 
             document.getElementById('customer-camera-input').addEventListener('change', (e) => {
                 if (e.target.files?.[0]) handleCustomerFile(e.target.files[0]);
@@ -595,11 +678,21 @@
                 };
 
                 try {
-                    if (peerConn && isPeerConnected && peerConn.open) {
-                        peerConn.send({ type: 'NEW_PHOTO', payload });
+                    let sent = false;
+                    if (!isSandboxPreview && typeof Peer !== 'undefined') {
+                        const connected = await connectToStudio();
+                        if (connected && peerConn && peerConn.open) {
+                            peerConn.send({ type: 'NEW_PHOTO', payload });
+                            sent = true;
+                        }
                     }
                     if (localChannel) {
                         localChannel.postMessage({ type: 'NEW_PHOTO', payload });
+                        if (isSandboxPreview) sent = true;
+                    }
+                    if (!sent) {
+                        showToast('PC-এর সাথে কানেক্ট হয়নি! পিসিতে পেজ খোলা রেখে আবার চেষ্টা করুন।', 'error');
+                        return;
                     }
                     imgWrap.classList.add('hidden');
                     previewImg.src = '';
@@ -1014,9 +1107,11 @@
             const connText = document.getElementById('connection-text');
             if (!isSandboxPreview && typeof Peer !== 'undefined') {
                 try {
-                    const receiverPeer = new Peer(peerServerId);
+                    const receiverPeer = new Peer(peerServerId, peerIceConfig);
                     receiverPeer.on('open', () => { if (connText) connText.textContent = 'Live P2P Ready'; });
+                    receiverPeer.on('error', () => { if (connText) connText.textContent = 'P2P Retry...'; });
                     receiverPeer.on('connection', (conn) => {
+                        if (connText) connText.textContent = 'Mobile Connected';
                         conn.on('data', (data) => {
                             if (!qrLiveToggle.checked) return;
                             if (data?.type === 'NEW_PHOTO' && data.payload) {

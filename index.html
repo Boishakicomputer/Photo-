@@ -4,33 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Photo Studio & QR Photo Receiver</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- PeerJS (Zero-Config WebRTC for direct Phone -> PC photo transfer) -->
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-    <!-- Google Fonts: Inter & Hind Siliguri for crisp Bengali text -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'Hind Siliguri', 'sans-serif'],
-                    },
+                    fontFamily: { sans: ['Inter', 'Hind Siliguri', 'sans-serif'] },
                     colors: {
-                        slate: {
-                            950: '#0a0f1c',
-                            900: '#0f172a',
-                            850: '#152033',
-                            800: '#1e293b',
-                            700: '#334155',
-                        }
+                        slate: { 950: '#0a0f1c', 900: '#0f172a', 850: '#152033', 800: '#1e293b', 700: '#334155' }
                     }
                 }
             }
@@ -39,10 +26,10 @@
     <style>
         .checkerboard {
             background-color: #243044;
-            background-image: 
-                linear-gradient(45deg, #2d3b52 25%, transparent 25%), 
-                linear-gradient(-45deg, #2d3b52 25%, transparent 25%), 
-                linear-gradient(45deg, transparent 75%, #2d3b52 75%), 
+            background-image:
+                linear-gradient(45deg, #2d3b52 25%, transparent 25%),
+                linear-gradient(-45deg, #2d3b52 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #2d3b52 75%),
                 linear-gradient(-45deg, transparent 75%, #2d3b52 75%);
             background-size: 24px 24px;
             background-position: 0 0, 0 12px, 12px -12px, -12px 0px;
@@ -50,45 +37,17 @@
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #0f172a; }
         ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: #475569; }
-        input[type=range] {
-            -webkit-appearance: none;
-            background: #334155;
-            height: 6px;
-            border-radius: 9999px;
-            outline: none;
-        }
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            background: #10b981;
-            cursor: pointer;
-            border: 2px solid #0f172a;
-        }
-        .rainbow-swatch {
-            background: conic-gradient(from 90deg, #ef4444, #f59e0b, #10b981, #3b82f6, #8b5cf6, #ec4899, #ef4444);
-        }
+        input[type=range] { -webkit-appearance: none; background: #334155; height: 6px; border-radius: 9999px; outline: none; }
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #10b981; cursor: pointer; border: 2px solid #0f172a; }
+        .rainbow-swatch { background: conic-gradient(from 90deg, #ef4444, #f59e0b, #10b981, #3b82f6, #8b5cf6, #ec4899, #ef4444); }
         @media print {
             body * { visibility: hidden; }
             #printable-qr-area, #printable-qr-area * { visibility: visible; }
-            #printable-qr-area {
-                position: fixed;
-                left: 50%;
-                top: 50%;
-                transform: translate(-50%, -50%);
-                background: white !important;
-                color: black !important;
-                padding: 32px;
-                border-radius: 16px;
-                border: 2px solid #e2e8f0;
-            }
+            #printable-qr-area { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); background: white !important; color: black !important; padding: 32px; border-radius: 16px; border: 2px solid #e2e8f0; }
         }
     </style>
 </head>
 <body class="bg-[#0f172a] text-slate-100 min-h-screen flex flex-col overflow-x-hidden selection:bg-emerald-500/30">
-
     <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- STUDIO DESKTOP VIEW -->
@@ -100,23 +59,25 @@
                 </div>
                 <div>
                     <h1 class="text-sm font-bold leading-tight">Photo Studio & QR Receiver</h1>
-                    <p class="text-[11px] text-slate-400 leading-tight">Direct Phone → PC Photo Transfer</p>
+                    <p class="text-[11px] text-slate-400 leading-tight">Auto Clean Doc + Direct Phone → PC</p>
                 </div>
             </div>
 
             <div class="flex items-center gap-2.5 flex-wrap">
-                <button id="btn-copy-cin" class="px-2.5 py-1 rounded-full bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/40 text-indigo-300 text-xs font-mono flex items-center gap-1.5 cursor-pointer" title="Click to copy CIN">
+                <label class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 flex items-center gap-1.5 text-xs cursor-pointer" title="নতুন ছবি এলে অটো ডকুমেন্ট ক্লিন হবে">
+                    <input id="auto-clean-incoming" type="checkbox" checked class="accent-emerald-500">
+                    <span class="text-slate-200">Auto Clean Doc</span>
+                </label>
+                <button id="btn-copy-cin" class="px-2.5 py-1 rounded-full bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/40 text-indigo-300 text-xs font-mono flex items-center gap-1.5 cursor-pointer">
                     <span>CIN:</span>
                     <strong id="header-cin-label">CIN-0000</strong>
                 </button>
                 <div class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 flex items-center gap-1.5 text-xs">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span id="connection-text" class="text-slate-300">Live P2P Ready</span>
+                    <span id="conn-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span id="connection-text" class="text-slate-300">P2P Connecting...</span>
                 </div>
-                <button id="btn-open-credits" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs transition cursor-pointer">
-                    Credits
-                </button>
-                <button id="download-main-btn" disabled class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-semibold text-xs flex items-center gap-1.5 transition cursor-pointer">
+                <button id="btn-open-credits" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs cursor-pointer">Credits</button>
+                <button id="download-main-btn" disabled class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-semibold text-xs flex items-center gap-1.5 cursor-pointer">
                     <i data-lucide="download" class="w-3.5 h-3.5"></i>
                     <span>Download</span>
                 </button>
@@ -124,29 +85,32 @@
         </header>
 
         <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 max-w-[1600px] w-full mx-auto">
-            <!-- Left Tools Panel -->
+            <!-- Left Tools -->
             <aside class="lg:col-span-3 bg-slate-850 border border-slate-800 rounded-2xl p-4 flex flex-col gap-4">
                 <div class="grid grid-cols-2 gap-2.5">
-                    <button id="btn-crop" class="py-2.5 px-3 rounded-xl bg-teal-900/50 hover:bg-teal-800/60 border border-teal-700/40 text-teal-200 text-xs font-medium flex items-center justify-center gap-1.5 transition cursor-pointer">
+                    <button id="btn-clean-doc" class="col-span-2 py-2.5 px-3 rounded-xl bg-emerald-600/30 hover:bg-emerald-600/45 border border-emerald-500/50 text-emerald-200 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+                        <i data-lucide="scan-text" class="w-4 h-4"></i> Clean Document (ঝাপসা/ছায়া দূর)
+                    </button>
+                    <button id="btn-crop" class="py-2.5 px-3 rounded-xl bg-teal-900/50 hover:bg-teal-800/60 border border-teal-700/40 text-teal-200 text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer">
                         <i data-lucide="crop" class="w-3.5 h-3.5"></i> Auto Crop
                     </button>
-                    <button id="btn-removebg" class="py-2.5 px-3 rounded-xl bg-cyan-900/50 hover:bg-cyan-800/60 border border-cyan-700/40 text-cyan-200 text-xs font-medium flex items-center justify-center gap-1.5 transition cursor-pointer">
+                    <button id="btn-removebg" class="py-2.5 px-3 rounded-xl bg-cyan-900/50 hover:bg-cyan-800/60 border border-cyan-700/40 text-cyan-200 text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer">
                         <i data-lucide="scissors" class="w-3.5 h-3.5"></i> Remove BG
                     </button>
-                    <button id="btn-enhance" class="py-2.5 px-3 rounded-xl bg-lime-900/40 hover:bg-lime-800/50 border border-lime-700/40 text-lime-200 text-xs font-medium flex items-center justify-center gap-1.5 transition cursor-pointer">
+                    <button id="btn-enhance" class="py-2.5 px-3 rounded-xl bg-lime-900/40 hover:bg-lime-800/50 border border-lime-700/40 text-lime-200 text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer">
                         <i data-lucide="wand-2" class="w-3.5 h-3.5"></i> Enhance
                     </button>
-                    <button id="btn-upscale" class="py-2.5 px-3 rounded-xl bg-emerald-900/40 hover:bg-emerald-800/50 border border-emerald-700/40 text-emerald-200 text-xs font-medium flex items-center justify-center gap-1.5 transition cursor-pointer">
+                    <button id="btn-upscale" class="py-2.5 px-3 rounded-xl bg-emerald-900/40 hover:bg-emerald-800/50 border border-emerald-700/40 text-emerald-200 text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer">
                         <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i> Upscale
                     </button>
-                    <button id="btn-auto-straighten" class="col-span-2 py-2.5 px-3 rounded-xl bg-indigo-900/50 hover:bg-indigo-800/60 border border-indigo-700/40 text-indigo-200 text-xs font-medium flex items-center justify-center gap-1.5 transition cursor-pointer">
-                        <i data-lucide="align-horizontal-space-around" class="w-3.5 h-3.5"></i> Auto Straighten (বাঁকা ঠিক করুন)
+                    <button id="btn-restore-original" class="col-span-2 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium cursor-pointer">
+                        Restore Original (আসল ছবি)
                     </button>
                 </div>
 
                 <div class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800 flex flex-col gap-1.5">
                     <div class="flex justify-between items-center text-[11px]">
-                        <span class="text-slate-400">Straighten Angle</span>
+                        <span class="text-slate-400">Straighten Angle (বাঁকা সোজা)</span>
                         <span id="val-straighten" class="text-indigo-300 font-mono">0°</span>
                     </div>
                     <input id="straighten-slider" type="range" min="-25" max="25" step="0.5" value="0" class="w-full">
@@ -158,15 +122,11 @@
                         <span id="val-bg-tolerance" class="text-cyan-300 font-mono">38</span>
                     </div>
                     <input id="bg-tolerance-slider" type="range" min="10" max="95" value="38" class="w-full">
-                    <div class="flex gap-1.5 mt-1">
-                        <button id="btn-apply-bg-remove" class="flex-1 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold text-[10px] cursor-pointer">Re-Apply</button>
-                        <button id="btn-restore-original" class="flex-1 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-[10px] cursor-pointer">Original</button>
-                    </div>
                 </div>
 
                 <div id="crop-status-box" class="hidden p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-[11px] text-slate-300 flex flex-col gap-2">
                     <div class="flex items-center justify-between">
-                        <span class="font-semibold text-teal-300">Auto Crop Options</span>
+                        <span class="font-semibold text-teal-300">Crop Options</span>
                         <button id="btn-cancel-crop" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
                     </div>
                     <div class="grid grid-cols-2 gap-1.5">
@@ -175,10 +135,9 @@
                     </div>
                 </div>
 
-                <!-- CIN Lookup & Generator -->
                 <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex flex-col gap-2 mt-auto">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold text-indigo-300">CIN Code (কাস্টমার কোড)</span>
+                        <span class="text-xs font-semibold text-indigo-300">CIN Code</span>
                         <button id="btn-new-cin" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">New CIN</button>
                     </div>
                     <div class="flex gap-1.5">
@@ -188,30 +147,23 @@
                 </div>
             </aside>
 
-            <!-- Center Canvas Workspace -->
+            <!-- Center Workspace -->
             <section class="lg:col-span-6 flex flex-col gap-3">
                 <div id="drop-zone" class="relative flex-1 min-h-[420px] checkerboard rounded-2xl border border-slate-700/80 flex items-center justify-center p-4 overflow-hidden">
                     <input id="direct-file-input" type="file" accept="image/*" multiple class="hidden">
-
-                    <div id="drag-overlay" class="hidden absolute inset-0 bg-blue-600/20 border-2 border-dashed border-blue-400 rounded-2xl z-20 flex items-center justify-center pointer-events-none">
-                        <span class="px-4 py-2 rounded-xl bg-slate-900/90 text-blue-300 text-sm font-semibold">Drop image here</span>
-                    </div>
-
                     <div id="canvas-empty-state" class="flex flex-col items-center gap-3 text-center z-10">
-                        <button id="btn-upload-center" class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm flex items-center gap-2 shadow-lg shadow-blue-600/30 transition cursor-pointer">
+                        <button id="btn-upload-center" class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm flex items-center gap-2 shadow-lg shadow-blue-600/30 cursor-pointer">
                             <i data-lucide="upload" class="w-4 h-4"></i>
                             <span>Upload image</span>
                         </button>
-                        <p class="text-xs text-slate-300">Or just drop image here</p>
+                        <p class="text-xs text-slate-300">বা মোবাইল থেকে QR স্ক্যান করে পাঠান</p>
                     </div>
-
                     <div id="canvas-preview-wrapper" class="hidden relative max-w-full max-h-[520px] flex items-center justify-center">
                         <canvas id="studio-canvas" class="max-w-full max-h-[500px] w-auto h-auto rounded-lg shadow-2xl"></canvas>
                         <span id="upscale-badge" class="hidden absolute top-2 right-2 px-2 py-0.5 rounded bg-emerald-500 text-slate-950 text-[10px] font-bold">2x HD</span>
                         <span id="joint-mode-badge" class="hidden absolute top-2 left-2 px-2 py-0.5 rounded bg-blue-500 text-white text-[10px] font-bold">Joint Photo</span>
                     </div>
                 </div>
-
                 <div class="flex items-center justify-between gap-2 px-1">
                     <div class="flex items-center gap-2">
                         <button id="btn-rotate-90" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs flex items-center gap-1.5 cursor-pointer">
@@ -241,11 +193,9 @@
                     <div class="flex items-center gap-2">
                         <label class="relative inline-flex items-center cursor-pointer">
                             <input id="qr-live-toggle" type="checkbox" checked class="sr-only peer">
-                            <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
+                            <div class="w-9 h-5 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
                         </label>
-                        <button id="btn-open-qr-modal" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[11px] transition cursor-pointer">
-                            QR কোড
-                        </button>
+                        <button id="btn-open-qr-modal" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[11px] cursor-pointer">QR কোড</button>
                     </div>
                 </div>
 
@@ -257,7 +207,7 @@
                         </button>
                     </div>
                     <div id="image-tray-grid" class="grid grid-cols-3 gap-2">
-                        <button id="tray-upload-tile" class="aspect-square rounded-xl bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center border-2 border-blue-400/50 transition cursor-pointer">
+                        <button id="tray-upload-tile" class="aspect-square rounded-xl bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center border-2 border-blue-400/50 cursor-pointer">
                             <i data-lucide="upload" class="w-5 h-5"></i>
                         </button>
                     </div>
@@ -266,12 +216,12 @@
                 <div class="flex flex-col gap-2.5">
                     <span class="text-xs font-semibold text-slate-300">Colors</span>
                     <div class="flex items-center gap-2 flex-wrap">
-                        <button data-color="#FFFFFF" class="color-swatch w-7 h-7 rounded-lg bg-white border-2 border-slate-600 transition cursor-pointer"></button>
-                        <button data-color="#E2E8F0" class="color-swatch w-7 h-7 rounded-lg bg-slate-200 border-2 border-slate-600 transition cursor-pointer"></button>
-                        <button data-color="#BAE6FD" class="color-swatch w-7 h-7 rounded-lg bg-sky-200 border-2 border-slate-600 transition cursor-pointer"></button>
-                        <button data-color="#38BDF8" class="color-swatch w-7 h-7 rounded-lg bg-sky-400 border-2 border-slate-600 transition cursor-pointer"></button>
-                        <button data-color="#0EA5E9" class="color-swatch w-7 h-7 rounded-lg bg-sky-500 border-2 border-slate-600 transition cursor-pointer"></button>
-                        <label class="w-7 h-7 rounded-lg rainbow-swatch border-2 border-slate-600 cursor-pointer flex items-center justify-center overflow-hidden">
+                        <button data-color="#FFFFFF" class="color-swatch w-7 h-7 rounded-lg bg-white border-2 border-slate-600 cursor-pointer"></button>
+                        <button data-color="#E2E8F0" class="color-swatch w-7 h-7 rounded-lg bg-slate-200 border-2 border-slate-600 cursor-pointer"></button>
+                        <button data-color="#BAE6FD" class="color-swatch w-7 h-7 rounded-lg bg-sky-200 border-2 border-slate-600 cursor-pointer"></button>
+                        <button data-color="#38BDF8" class="color-swatch w-7 h-7 rounded-lg bg-sky-400 border-2 border-slate-600 cursor-pointer"></button>
+                        <button data-color="#0EA5E9" class="color-swatch w-7 h-7 rounded-lg bg-sky-500 border-2 border-slate-600 cursor-pointer"></button>
+                        <label class="w-7 h-7 rounded-lg rainbow-swatch border-2 border-slate-600 cursor-pointer overflow-hidden">
                             <input id="custom-bg-color" type="color" class="opacity-0 w-full h-full cursor-pointer">
                         </label>
                     </div>
@@ -285,11 +235,11 @@
                 </label>
 
                 <div class="mt-auto flex flex-col gap-2">
-                    <button id="btn-a4-sheet" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-blue-500 hover:from-indigo-400 hover:to-blue-400 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/20 transition cursor-pointer">
+                    <button id="btn-a4-sheet" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-blue-500 hover:from-indigo-400 hover:to-blue-400 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/20 cursor-pointer">
                         <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-                        <span>A4 Print Sheet (প্রিন্ট পেজ)</span>
+                        <span>Ready Print Sheet (প্রিন্ট পেজ)</span>
                     </button>
-                    <button id="btn-joint-photo" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+                    <button id="btn-joint-photo" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 cursor-pointer">
                         <i data-lucide="users" class="w-4 h-4"></i>
                         <span>Joint Photo</span>
                     </button>
@@ -305,7 +255,7 @@
                 <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-2">
                     <i data-lucide="camera" class="w-6 h-6"></i>
                 </div>
-                <h2 class="text-lg font-bold">ছবি পাঠান (Send Photo)</h2>
+                <h2 class="text-lg font-bold">ডকুমেন্ট / ছবি পাঠান</h2>
                 <p class="text-xs text-slate-400">CIN: <span id="customer-cin-label" class="text-indigo-400 font-mono font-bold"></span> • Session: <span id="customer-session-label" class="text-emerald-400 font-mono"></span></p>
                 <div id="mobile-conn-status" class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[11px] font-medium">
                     <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
@@ -314,12 +264,12 @@
             </div>
 
             <div class="grid grid-cols-2 gap-3">
-                <label class="py-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs flex flex-col items-center gap-1.5 cursor-pointer transition">
+                <label class="py-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs flex flex-col items-center gap-1.5 cursor-pointer">
                     <i data-lucide="camera" class="w-5 h-5"></i>
                     <span>Camera</span>
                     <input id="customer-camera-input" type="file" accept="image/*" capture="environment" class="hidden">
                 </label>
-                <label class="py-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-semibold text-xs flex flex-col items-center gap-1.5 cursor-pointer transition">
+                <label class="py-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-semibold text-xs flex flex-col items-center gap-1.5 cursor-pointer">
                     <i data-lucide="image" class="w-5 h-5"></i>
                     <span>Gallery</span>
                     <input id="customer-gallery-input" type="file" accept="image/*" class="hidden">
@@ -332,7 +282,7 @@
                     <button id="customer-clear-img" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-slate-900/90 text-white text-xs flex items-center justify-center cursor-pointer">✕</button>
                 </div>
                 <input id="customer-note-input" type="text" placeholder="নাম বা নোট লিখুন (ঐচ্ছিক)" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white placeholder-slate-400 outline-none focus:border-emerald-500">
-                <button id="customer-send-btn" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer shadow-lg shadow-emerald-500/20">
+                <button id="customer-send-btn" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-emerald-500/20">
                     <i data-lucide="send" class="w-4 h-4"></i>
                     <span>Send Photo Now (পাঠিয়ে দিন)</span>
                 </button>
@@ -340,49 +290,38 @@
 
             <div id="customer-success-box" class="hidden flex-col items-center gap-2 py-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs text-center">
                 <i data-lucide="check-circle-2" class="w-7 h-7"></i>
-                <p class="font-semibold">ছবি সফলভাবে পাঠানো হয়েছে!</p>
+                <p class="font-semibold">ছবি সফলভাবে PC-তে পৌঁছেছে!</p>
             </div>
         </div>
     </div>
 
-    <!-- QR CODE MODAL -->
+    <!-- QR MODAL -->
     <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-2xl p-5 flex flex-col gap-4 shadow-2xl">
             <div class="flex items-center justify-between">
                 <h3 class="text-sm font-bold">Scan QR to Send Photo</h3>
                 <button id="btn-close-qr-modal" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
             </div>
-
-            <div id="qr-sandbox-warning" class="hidden p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[11px] leading-relaxed">
-                ⚠️ Preview/local URL detected. Paste your live hosted URL below to generate a scannable QR code.
-            </div>
-
             <div id="printable-qr-area" class="bg-white rounded-2xl p-4 flex flex-col items-center gap-2">
                 <img id="qr-code-image" src="" alt="QR Code" class="w-48 h-48 rounded-lg">
-                <p class="text-slate-900 text-xs font-bold">Scan & Send Photo</p>
+                <p class="text-slate-900 text-xs font-bold">Scan & Send Document</p>
                 <p class="text-indigo-700 text-[11px] font-mono font-bold">CIN: <span id="qr-cin-label"></span></p>
                 <p class="text-slate-500 text-[10px] font-mono">ID: <span id="qr-session-id-label"></span></p>
             </div>
-
             <p id="qr-modal-status" class="text-center text-xs text-emerald-400">Waiting for customer photos...</p>
-
             <div class="flex gap-2">
-                <input id="custom-qr-base-url" type="url" placeholder="https://boishakicomputer.netlify.app/" class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white placeholder-slate-500 outline-none">
+                <input id="custom-qr-base-url" type="url" placeholder="https://username.github.io/repo/" class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white outline-none">
                 <button id="btn-apply-qr-url" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold cursor-pointer">Apply</button>
             </div>
-
             <div class="grid grid-cols-2 gap-2">
                 <button id="btn-copy-qr-link" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium cursor-pointer">Copy Link</button>
                 <button id="btn-print-qr" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium cursor-pointer">Print QR</button>
             </div>
-
-            <a id="simulate-scan-link" href="#" target="_blank" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs text-center transition">
-                Test Upload View (নতুন ট্যাবে খুলুন)
-            </a>
+            <a id="simulate-scan-link" href="#" target="_blank" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs text-center">Test Upload View (নতুন ট্যাবে খুলুন)</a>
         </div>
     </div>
 
-    <!-- JOINT PHOTO PICKER MODAL -->
+    <!-- JOINT MODAL -->
     <div id="joint-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl p-5 flex flex-col gap-4 shadow-2xl">
             <div class="flex items-center justify-between">
@@ -397,21 +336,21 @@
         </div>
     </div>
 
-    <!-- A4 PRINT SHEET MODAL -->
+    <!-- A4 MODAL -->
     <div id="a4-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="w-full max-w-2xl bg-slate-900 border border-slate-700 rounded-2xl p-5 flex flex-col gap-4 shadow-2xl max-h-[92vh]">
             <div class="flex items-center justify-between">
                 <div>
-                    <h3 class="text-sm font-bold">A4 Size Print Sheet (210mm × 297mm)</h3>
-                    <p class="text-[11px] text-slate-400">Ready for instant studio printing or PNG download</p>
+                    <h3 class="text-sm font-bold">Ready Print Sheet (A4 • 210mm × 297mm)</h3>
+                    <p class="text-[11px] text-slate-400">ডকুমেন্ট বা পাসপোর্ট ছবি রেডি প্রিন্ট</p>
                 </div>
                 <button id="btn-close-a4-modal" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                <button data-a4-layout="passport8" class="a4-layout-btn py-2 px-2 rounded-lg bg-blue-600 text-white font-semibold border border-blue-400 cursor-pointer">Passport (8 কপি)</button>
+                <button data-a4-layout="doc" class="a4-layout-btn py-2 px-2 rounded-lg bg-emerald-600 text-white font-semibold border border-emerald-400 cursor-pointer">Doc A4 (১ পেজ)</button>
+                <button data-a4-layout="passport8" class="a4-layout-btn py-2 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">Passport (8 কপি)</button>
                 <button data-a4-layout="passport12" class="a4-layout-btn py-2 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">Passport (12 কপি)</button>
                 <button data-a4-layout="stamp16" class="a4-layout-btn py-2 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">Stamp (16 কপি)</button>
-                <button data-a4-layout="tray" class="a4-layout-btn py-2 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">All Tray (সব ছবি)</button>
             </div>
             <div class="flex-1 overflow-auto bg-slate-950 rounded-xl p-4 flex items-center justify-center border border-slate-800">
                 <canvas id="a4-canvas" class="bg-white shadow-2xl max-w-full max-h-[55vh] w-auto h-auto rounded"></canvas>
@@ -434,11 +373,10 @@
                 <h3 class="text-sm font-bold">Credits</h3>
                 <button id="btn-close-credits" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
             </div>
-            <div class="text-xs text-slate-300 space-y-2 leading-relaxed">
-                <p><strong class="text-emerald-400">Studio:</strong> Boishaki Computer Photo Studio</p>
-                <p><strong class="text-indigo-300">P2P Transfer:</strong> PeerJS (WebRTC)</p>
-                <p><strong class="text-sky-300">QR Generator:</strong> QRServer API</p>
-                <p><strong class="text-amber-300">UI & Icons:</strong> Tailwind CSS & Lucide Icons</p>
+            <div class="text-xs text-slate-300 space-y-2">
+                <p><strong class="text-emerald-400">Studio:</strong> Photo Studio & QR Receiver</p>
+                <p><strong class="text-indigo-300">P2P:</strong> PeerJS (WebRTC with Retry & ACK)</p>
+                <p><strong class="text-sky-300">QR:</strong> QRServer API</p>
             </div>
         </div>
     </div>
@@ -451,14 +389,23 @@
         const urlSessionId = urlParams.get('session');
         const urlCin = urlParams.get('cin');
 
-        function generateCin() {
-            const num = Math.floor(1000 + Math.random() * 9000);
-            return `CIN-${num}`;
-        }
-
-        let activeCin = urlCin || ('CIN-' + Math.floor(1000 + Math.random() * 9000));
         const sessionId = urlSessionId || ('ST-' + Math.random().toString(36).substring(2, 8).toUpperCase());
+        let activeCin = urlCin || ('CIN-' + Math.floor(1000 + Math.random() * 9000));
         const peerServerId = `boishaki-qr-studio-${sessionId}`;
+
+        const peerIceConfig = {
+            config: {
+                iceServers: [
+                    { urls: 'stun:stun.l.google.com:19302' },
+                    { urls: 'stun:stun1.l.google.com:19302' },
+                    { urls: 'stun:stun2.l.google.com:19302' },
+                    { urls: 'stun:global.stun.twilio.com:3478' }
+                ]
+            }
+        };
+
+        const isSandboxPreview = ['blob:', 'about:', 'data:', 'file:'].includes(window.location.protocol) || window.location.hostname === '';
+        const localChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(`qr_studio_${sessionId}`) : null;
 
         let trayImages = [];
         let cinFilterQuery = '';
@@ -472,7 +419,7 @@
         let isJointMode = false;
         let jointSelection = [];
         let originalImageBackup = {};
-        let a4LayoutMode = 'passport8';
+        let a4LayoutMode = 'doc';
         let filters = { brightness: 100, contrast: 100, saturate: 100, blur: 0, grayscale: 0, hue: 0 };
 
         function showToast(message, type = 'info') {
@@ -483,32 +430,24 @@
                 success: 'bg-emerald-500/95 border-emerald-400 text-slate-950 font-semibold',
                 error: 'bg-rose-500/95 border-rose-400 text-white'
             };
-            toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs flex items-center gap-2 transition-all duration-300 translate-x-4 opacity-0 ${colors[type] || colors.info}`;
-            toast.innerHTML = `<span>${message}</span>`;
+            toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.textContent = message;
             container.appendChild(toast);
-            requestAnimationFrame(() => toast.classList.remove('translate-x-4', 'opacity-0'));
-            setTimeout(() => {
-                toast.classList.add('translate-x-4', 'opacity-0');
-                setTimeout(() => toast.remove(), 300);
-            }, 3200);
+            setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3200);
         }
 
-        function compressImage(file, maxWidth = 1000, quality = 0.78) {
+        function compressImage(file, maxWidth = 1400, quality = 0.85) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
                 reader.onload = (e) => {
                     const img = new Image();
                     img.onload = () => {
-                        const canvas = document.createElement('canvas');
-                        let width = img.width, height = img.height;
-                        if (width > maxWidth) {
-                            height = Math.round((height * maxWidth) / width);
-                            width = maxWidth;
-                        }
-                        canvas.width = width;
-                        canvas.height = height;
-                        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-                        resolve(canvas.toDataURL('image/jpeg', quality));
+                        const c = document.createElement('canvas');
+                        let w = img.width, h = img.height;
+                        if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
+                        c.width = w; c.height = h;
+                        c.getContext('2d').drawImage(img, 0, 0, w, h);
+                        resolve(c.toDataURL('image/jpeg', quality));
                     };
                     img.onerror = reject;
                     img.src = e.target.result;
@@ -518,20 +457,35 @@
             });
         }
 
-        const localChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(`qr_studio_${sessionId}`) : null;
-        const peerIceConfig = {
-            config: {
-                iceServers: [
-                    { urls: 'stun:stun.l.google.com:19302' },
-                    { urls: 'stun:stun1.l.google.com:19302' },
-                    { urls: 'stun:global.stun.twilio.com:3478' }
-                ]
-            }
-        };
-        const isSandboxPreview =
-            ['blob:', 'about:', 'data:', 'file:'].includes(window.location.protocol) ||
-            window.location.href.startsWith('about:') ||
-            window.location.hostname === '';
+        function cleanDocumentDataUrl(dataUrl, deskewDeg = 0) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => {
+                    const c = document.createElement('canvas');
+                    c.width = img.width; c.height = img.height;
+                    const g = c.getContext('2d');
+                    g.fillStyle = '#FFFFFF';
+                    g.fillRect(0, 0, c.width, c.height);
+                    g.save();
+                    g.translate(c.width / 2, c.height / 2);
+                    g.rotate((deskewDeg * Math.PI) / 180);
+                    g.filter = 'contrast(130%) brightness(106%) saturate(0%)';
+                    g.drawImage(img, -img.width / 2, -img.height / 2);
+                    g.restore();
+
+                    const frame = g.getImageData(0, 0, c.width, c.height);
+                    const d = frame.data;
+                    for (let i = 0; i < d.length; i += 4) {
+                        const v = d[i];
+                        const cleaned = v > 205 ? 255 : Math.max(0, Math.min(255, (v - 42) * 1.26));
+                        d[i] = d[i + 1] = d[i + 2] = cleaned;
+                    }
+                    g.putImageData(frame, 0, 0);
+                    resolve(c.toDataURL('image/jpeg', 0.92));
+                };
+                img.src = dataUrl;
+            });
+        }
 
         if (isUploadMode) {
             document.getElementById('studio-view').classList.add('hidden');
@@ -539,173 +493,117 @@
             document.getElementById('customer-session-label').textContent = sessionId;
             document.getElementById('customer-cin-label').textContent = activeCin;
 
-            let pendingDataUrl = null, senderPeer = null, peerConn = null, isPeerConnected = false;
-            const previewBox = document.getElementById('customer-preview-box');
+            let pendingDataUrl = null, senderPeer = null, activeConn = null, isConnected = false;
             const previewImg = document.getElementById('customer-preview-img');
             const imgWrap = document.getElementById('customer-img-wrap');
             const successBox = document.getElementById('customer-success-box');
             const statusBadge = document.getElementById('mobile-conn-status');
 
             function setMobileStatus(text, tone = 'amber') {
-                if (!statusBadge) return;
                 const styles = {
                     amber: 'bg-amber-500/15 border-amber-500/40 text-amber-300',
                     green: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300',
                     red: 'bg-rose-500/15 border-rose-500/40 text-rose-300'
                 };
-                const dot = {
-                    amber: 'bg-amber-400 animate-pulse',
-                    green: 'bg-emerald-400',
-                    red: 'bg-rose-400'
-                };
+                const dot = { amber: 'bg-amber-400 animate-pulse', green: 'bg-emerald-400', red: 'bg-rose-400' };
                 statusBadge.className = `mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-medium ${styles[tone]}`;
                 statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full ${dot[tone]}"></span><span>${text}</span>`;
             }
 
-            function connectToStudio() {
+            function ensurePeerReady() {
                 return new Promise((resolve) => {
-                    if (isSandboxPreview || typeof Peer === 'undefined') {
-                        setMobileStatus('Local Test Mode Ready', 'green');
-                        resolve(false);
-                        return;
-                    }
-                    if (peerConn && isPeerConnected && peerConn.open) {
-                        resolve(true);
-                        return;
-                    }
-                    setMobileStatus('PC-এর সাথে কানেক্ট হচ্ছে...', 'amber');
-                    const initConnect = () => {
-                        try {
-                            peerConn = senderPeer.connect(peerServerId, { reliable: true });
-                            const timeout = setTimeout(() => {
-                                if (!isPeerConnected) {
-                                    setMobileStatus('PC পাওয়া যায়নি (পিসিতে পেজ খোলা আছে কি না দেখুন)', 'red');
-                                    resolve(false);
-                                }
-                            }, 8000);
-                            peerConn.on('open', () => {
-                                clearTimeout(timeout);
-                                isPeerConnected = true;
-                                setMobileStatus('PC Connected ✓ ছবি পাঠাতে প্রস্তুত', 'green');
-                                resolve(true);
-                            });
-                            peerConn.on('close', () => {
-                                isPeerConnected = false;
-                                setMobileStatus('কানেকশন বিচ্ছিন্ন হয়েছে', 'red');
-                            });
-                            peerConn.on('error', () => {
-                                clearTimeout(timeout);
-                                isPeerConnected = false;
-                                setMobileStatus('কানেকশন এরর! আবার চেষ্টা করুন', 'red');
-                                resolve(false);
-                            });
-                        } catch {
-                            setMobileStatus('কানেকশন এরর!', 'red');
-                            resolve(false);
-                        }
-                    };
-                    if (!senderPeer || senderPeer.destroyed) {
-                        try {
-                            senderPeer = new Peer(undefined, peerIceConfig);
-                            senderPeer.on('open', initConnect);
-                            senderPeer.on('error', () => {
-                                setMobileStatus('সার্ভার কানেক্ট হয়নি! নেট চেক করুন', 'red');
-                                resolve(false);
-                            });
-                        } catch {
-                            resolve(false);
-                        }
-                    } else if (senderPeer.open) {
-                        initConnect();
-                    } else {
-                        senderPeer.once('open', initConnect);
-                    }
+                    if (isSandboxPreview || typeof Peer === 'undefined') return resolve(false);
+                    if (senderPeer && !senderPeer.destroyed && senderPeer.open) return resolve(true);
+                    if (!senderPeer || senderPeer.destroyed) senderPeer = new Peer(undefined, peerIceConfig);
+                    const timer = setTimeout(() => resolve(false), 8000);
+                    senderPeer.once('open', () => { clearTimeout(timer); resolve(true); });
+                    senderPeer.once('error', () => { clearTimeout(timer); resolve(false); });
                 });
             }
 
-            async function handleCustomerFile(file) {
-                if (!file || !file.type.startsWith('image/')) {
-                    showToast('দয়া করে একটি সঠিক ছবি সিলেক্ট করুন।', 'error');
-                    return;
-                }
-                successBox.classList.add('hidden');
-                successBox.classList.remove('flex');
-                previewImg.src = URL.createObjectURL(file);
-                imgWrap.classList.remove('hidden');
-                previewBox.classList.remove('hidden');
-                previewBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            async function sendWithRetry(payload, retries = 3) {
+                if (localChannel) localChannel.postMessage({ type: 'NEW_PHOTO', payload });
+                if (isSandboxPreview) return true;
 
-                try {
-                    pendingDataUrl = await compressImage(file, 900, 0.72);
-                } catch {
-                    const reader = new FileReader();
-                    reader.onload = (ev) => { pendingDataUrl = ev.target.result; };
-                    reader.readAsDataURL(file);
+                const ready = await ensurePeerReady();
+                if (!ready) return false;
+
+                for (let attempt = 1; attempt <= retries; attempt++) {
+                    setMobileStatus(`PC-তে পাঠানো হচ্ছে (চেষ্টা ${attempt}/${retries})...`, 'amber');
+                    const ok = await new Promise((resolve) => {
+                        let done = false;
+                        const finish = (val) => { if (!done) { done = true; clearTimeout(timer); resolve(val); } };
+                        const timer = setTimeout(() => finish(false), 7500);
+                        try {
+                            const conn = senderPeer.connect(peerServerId, { reliable: true });
+                            activeConn = conn;
+                            conn.on('open', () => {
+                                isConnected = true;
+                                setMobileStatus('PC Connected ✓', 'green');
+                                conn.send({ type: 'NEW_PHOTO', payload });
+                                setTimeout(() => finish(true), 600);
+                            });
+                            conn.on('data', (msg) => {
+                                if (msg?.type === 'ACK') finish(true);
+                            });
+                            conn.on('error', () => finish(false));
+                            conn.on('close', () => { isConnected = false; });
+                        } catch { finish(false); }
+                    });
+                    if (ok) return true;
                 }
-                showToast(`ছবি রেডি (${activeCin})! Send বাটনে চাপ দিন।`, 'success');
+                return false;
             }
 
-            connectToStudio();
+            ensurePeerReady().then((ok) => {
+                if (ok) setMobileStatus('PC Ready — ছবি পাঠাতে পারেন', 'green');
+                else setMobileStatus('PC পেজ খোলা আছে কি না দেখুন', 'amber');
+            });
 
-            document.getElementById('customer-camera-input').addEventListener('change', (e) => {
-                if (e.target.files?.[0]) handleCustomerFile(e.target.files[0]);
-            });
-            document.getElementById('customer-gallery-input').addEventListener('change', (e) => {
-                if (e.target.files?.[0]) handleCustomerFile(e.target.files[0]);
-            });
-            document.getElementById('customer-clear-img').addEventListener('click', () => {
-                pendingDataUrl = null;
-                previewImg.src = '';
-                imgWrap.classList.add('hidden');
-            });
+            async function handleCustomerFile(file) {
+                if (!file || !file.type.startsWith('image/')) return showToast('সঠিক ছবি সিলেক্ট করুন।', 'error');
+                successBox.classList.add('hidden'); successBox.classList.remove('flex');
+                previewImg.src = URL.createObjectURL(file);
+                imgWrap.classList.remove('hidden');
+                try { pendingDataUrl = await compressImage(file, 1300, 0.8); }
+                catch {
+                    const r = new FileReader();
+                    r.onload = (ev) => { pendingDataUrl = ev.target.result; };
+                    r.readAsDataURL(file);
+                }
+                showToast('ছবি রেডি! Send বাটনে চাপ দিন।', 'success');
+            }
+
+            document.getElementById('customer-camera-input').addEventListener('change', (e) => e.target.files?.[0] && handleCustomerFile(e.target.files[0]));
+            document.getElementById('customer-gallery-input').addEventListener('change', (e) => e.target.files?.[0] && handleCustomerFile(e.target.files[0]));
+            document.getElementById('customer-clear-img').addEventListener('click', () => { pendingDataUrl = null; previewImg.src = ''; imgWrap.classList.add('hidden'); });
 
             document.getElementById('customer-send-btn').addEventListener('click', async () => {
-                if (!pendingDataUrl) {
-                    showToast('আগে Camera বা Gallery থেকে একটি ছবি সিলেক্ট করুন।', 'info');
-                    return;
-                }
-                const sendBtn = document.getElementById('customer-send-btn');
-                const note = document.getElementById('customer-note-input').value.trim();
-                sendBtn.disabled = true;
-                sendBtn.innerHTML = '<span>Sending...</span>';
-
+                if (!pendingDataUrl) return showToast('আগে ছবি সিলেক্ট করুন।', 'info');
+                const btn = document.getElementById('customer-send-btn');
+                btn.disabled = true; btn.textContent = 'Sending...';
                 const payload = {
                     sessionId,
                     cin: activeCin,
                     dataUrl: pendingDataUrl,
-                    note: note || `${activeCin} Photo`,
+                    note: document.getElementById('customer-note-input').value.trim() || `${activeCin} Doc`,
                     createdAt: Date.now()
                 };
+                const sent = await sendWithRetry(payload, 3);
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>Send Photo Now (পাঠিয়ে দিন)</span>`;
+                lucide.createIcons();
 
-                try {
-                    let sent = false;
-                    if (!isSandboxPreview && typeof Peer !== 'undefined') {
-                        const connected = await connectToStudio();
-                        if (connected && peerConn && peerConn.open) {
-                            peerConn.send({ type: 'NEW_PHOTO', payload });
-                            sent = true;
-                        }
-                    }
-                    if (localChannel) {
-                        localChannel.postMessage({ type: 'NEW_PHOTO', payload });
-                        if (isSandboxPreview) sent = true;
-                    }
-                    if (!sent) {
-                        showToast('PC-এর সাথে কানেক্ট হয়নি! পিসিতে পেজ খোলা রেখে আবার চেষ্টা করুন।', 'error');
-                        return;
-                    }
-                    imgWrap.classList.add('hidden');
-                    previewImg.src = '';
-                    successBox.classList.remove('hidden');
-                    successBox.classList.add('flex');
-                    document.getElementById('customer-note-input').value = '';
-                    pendingDataUrl = null;
-                    showToast(`ছবি (${activeCin}) পাঠানো হয়েছে!`, 'success');
-                } finally {
-                    sendBtn.disabled = false;
-                    sendBtn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>Send Photo Now (পাঠিয়ে দিন)</span>`;
-                    lucide.createIcons();
+                if (!sent) {
+                    setMobileStatus('কানেক্ট হয়নি! আবার চেষ্টা করুন', 'red');
+                    return showToast('PC-এর সাথে কানেক্ট হয়নি।', 'error');
                 }
+                imgWrap.classList.add('hidden'); previewImg.src = '';
+                document.getElementById('customer-note-input').value = '';
+                pendingDataUrl = null;
+                successBox.classList.remove('hidden'); successBox.classList.add('flex');
+                setMobileStatus('PC Connected ✓ পাঠানো হয়েছে', 'green');
+                showToast('ছবি পাঠানো হয়েছে!', 'success');
             });
         } else {
             const canvas = document.getElementById('studio-canvas');
@@ -722,245 +620,156 @@
             }
 
             function copyText(text, msg) {
-                const temp = document.createElement('textarea');
-                temp.value = text;
-                document.body.appendChild(temp);
-                temp.select();
-                document.execCommand('copy');
-                temp.remove();
+                navigator.clipboard?.writeText(text).catch(() => {});
                 showToast(msg, 'success');
             }
 
             document.getElementById('btn-copy-cin').addEventListener('click', () => copyText(activeCin, `${activeCin} কপি হয়েছে!`));
             document.getElementById('btn-new-cin').addEventListener('click', () => {
-                activeCin = generateCin();
-                updateCinLabels();
-                refreshQrCodeDisplay();
-                showToast(`নতুন CIN তৈরি হয়েছে: ${activeCin}`, 'success');
+                activeCin = 'CIN-' + Math.floor(1000 + Math.random() * 9000);
+                updateCinLabels(); refreshQrCodeDisplay();
+                showToast(`নতুন CIN: ${activeCin}`, 'success');
             });
-
-            document.getElementById('cin-search-input').addEventListener('input', (e) => {
-                cinFilterQuery = e.target.value.trim().toLowerCase();
-                renderTray();
-            });
-            document.getElementById('btn-cin-clear-search').addEventListener('click', () => {
-                cinFilterQuery = '';
-                document.getElementById('cin-search-input').value = '';
-                renderTray();
-            });
+            document.getElementById('cin-search-input').addEventListener('input', (e) => { cinFilterQuery = e.target.value.trim().toLowerCase(); renderTray(); });
+            document.getElementById('btn-cin-clear-search').addEventListener('click', () => { cinFilterQuery = ''; document.getElementById('cin-search-input').value = ''; renderTray(); });
 
             function getUploadUrl() {
                 const customBase = document.getElementById('custom-qr-base-url').value.trim();
                 const base = customBase || window.location.href.split('?')[0];
                 const sep = base.includes('?') ? '&' : '?';
-                return `${base}${sep}mode=upload&session=${sessionId}&cin=${encodeURIComponent(activeCin)}`;
+                return `${base}${sep}mode=upload&session=${encodeURIComponent(sessionId)}&cin=${encodeURIComponent(activeCin)}`;
             }
 
             function refreshQrCodeDisplay() {
                 updateCinLabels();
                 const uploadUrl = getUploadUrl();
-                const isPrivatePreview = uploadUrl.startsWith('blob:') || uploadUrl.startsWith('about:') || uploadUrl.startsWith('data:') || uploadUrl.startsWith('file:') || uploadUrl.includes('localhost') || uploadUrl.includes('127.0.0.1');
-                document.getElementById('qr-sandbox-warning').classList.toggle('hidden', !isPrivatePreview);
                 document.getElementById('qr-session-id-label').textContent = sessionId;
                 document.getElementById('qr-code-image').src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(uploadUrl)}`;
                 document.getElementById('simulate-scan-link').href = uploadUrl;
             }
 
             const qrModal = document.getElementById('qr-modal');
-            document.getElementById('btn-open-qr-modal').addEventListener('click', () => {
-                refreshQrCodeDisplay();
-                qrModal.classList.remove('hidden');
-            });
-            document.getElementById('btn-apply-qr-url').addEventListener('click', () => {
-                refreshQrCodeDisplay();
-                showToast('QR Code updated with your URL!', 'success');
-            });
+            document.getElementById('btn-open-qr-modal').addEventListener('click', () => { refreshQrCodeDisplay(); qrModal.classList.remove('hidden'); });
+            document.getElementById('btn-apply-qr-url').addEventListener('click', () => { refreshQrCodeDisplay(); showToast('QR URL আপডেট হয়েছে!', 'success'); });
             document.getElementById('btn-close-qr-modal').addEventListener('click', () => qrModal.classList.add('hidden'));
             document.getElementById('btn-print-qr').addEventListener('click', () => window.print());
-            document.getElementById('btn-copy-qr-link').addEventListener('click', () => copyText(getUploadUrl(), 'QR Upload Link copied!'));
+            document.getElementById('btn-copy-qr-link').addEventListener('click', () => copyText(getUploadUrl(), 'QR লিংক কপি হয়েছে!'));
 
             const creditsModal = document.getElementById('credits-modal');
             document.getElementById('btn-open-credits').addEventListener('click', () => creditsModal.classList.remove('hidden'));
             document.getElementById('btn-close-credits').addEventListener('click', () => creditsModal.classList.add('hidden'));
 
-            const qrLiveToggle = document.getElementById('qr-live-toggle');
-            qrLiveToggle.addEventListener('change', () => {
-                const active = qrLiveToggle.checked;
-                document.getElementById('connection-text').textContent = active ? 'Live Connected' : 'QR Paused';
-                document.getElementById('qr-modal-status').textContent = active ? 'Waiting for customer photos...' : 'Receiving paused';
-            });
-
             function renderTray() {
                 const uploadTile = document.getElementById('tray-upload-tile');
                 trayGrid.innerHTML = '';
                 trayGrid.appendChild(uploadTile);
-
-                const filtered = trayImages.filter(item => {
-                    if (!cinFilterQuery) return true;
-                    return (item.cin || '').toLowerCase().includes(cinFilterQuery) || (item.note || '').toLowerCase().includes(cinFilterQuery);
-                });
-
-                filtered.forEach((item) => {
+                trayImages.filter(i => !cinFilterQuery || (i.cin || '').toLowerCase().includes(cinFilterQuery) || (i.note || '').toLowerCase().includes(cinFilterQuery)).forEach((item) => {
                     const div = document.createElement('button');
                     const isSelected = !isJointMode && item.id === selectedImageId;
-                    div.className = `relative aspect-square rounded-xl overflow-hidden border-2 transition cursor-pointer ${isSelected ? 'border-emerald-400 ring-2 ring-emerald-400/30' : 'border-slate-700 hover:border-slate-500'}`;
-                    div.innerHTML = `
-                        <img src="${item.dataUrl}" alt="${item.note || 'Photo'}" class="w-full h-full object-cover">
-                        <span class="absolute bottom-1 left-1 right-1 px-1 py-0.5 rounded bg-slate-950/85 text-indigo-300 text-[8px] font-mono truncate">${item.cin || activeCin}</span>
-                    `;
-                    div.addEventListener('click', () => {
-                        isJointMode = false;
-                        document.getElementById('joint-mode-badge').classList.add('hidden');
-                        selectedImageId = item.id;
-                        renderTray();
-                        renderCanvas();
-                    });
+                    div.className = `relative aspect-square rounded-xl overflow-hidden border-2 cursor-pointer ${isSelected ? 'border-emerald-400 ring-2 ring-emerald-400/30' : 'border-slate-700 hover:border-slate-500'}`;
+                    div.innerHTML = `<img src="${item.dataUrl}" class="w-full h-full object-cover"><span class="absolute bottom-1 left-1 right-1 px-1 py-0.5 rounded bg-slate-950/85 text-indigo-300 text-[8px] font-mono truncate">${item.cin || activeCin}</span>`;
+                    div.addEventListener('click', () => { isJointMode = false; document.getElementById('joint-mode-badge').classList.add('hidden'); selectedImageId = item.id; renderTray(); renderCanvas(); });
                     trayGrid.appendChild(div);
                 });
             }
 
-            function addImageToTray(item, autoSelect = true) {
+            async function addImageToTray(item, autoSelect = true) {
                 if (trayImages.some(img => img.id === item.id)) return;
-                trayImages.unshift({ cin: activeCin, ...item });
-                if (autoSelect) {
-                    isJointMode = false;
-                    selectedImageId = item.id;
+                originalImageBackup[item.id] = item.dataUrl;
+                let finalUrl = item.dataUrl;
+                if (document.getElementById('auto-clean-incoming')?.checked && item.fromQR) {
+                    finalUrl = await cleanDocumentDataUrl(item.dataUrl, straightenAngle);
                 }
-                renderTray();
-                renderCanvas();
+                trayImages.unshift({ cin: activeCin, ...item, dataUrl: finalUrl });
+                if (autoSelect) { isJointMode = false; selectedImageId = item.id; }
+                renderTray(); renderCanvas();
             }
 
             function renderCanvas() {
-                if (isJointMode && jointSelection.length === 2) {
-                    renderJointCanvas();
-                    return;
-                }
+                if (isJointMode && jointSelection.length === 2) return renderJointCanvas();
                 const current = trayImages.find(i => i.id === selectedImageId);
                 if (!current) {
-                    emptyState.classList.remove('hidden');
-                    previewWrapper.classList.add('hidden');
-                    downloadBtn.disabled = true;
+                    emptyState.classList.remove('hidden'); previewWrapper.classList.add('hidden'); downloadBtn.disabled = true;
                     document.getElementById('canvas-image-info').textContent = 'No image selected';
                     return;
                 }
-                emptyState.classList.add('hidden');
-                previewWrapper.classList.remove('hidden');
-                downloadBtn.disabled = false;
+                emptyState.classList.add('hidden'); previewWrapper.classList.remove('hidden'); downloadBtn.disabled = false;
                 document.getElementById('canvas-image-info').textContent = `${current.cin || activeCin} • ${current.note || 'Ready'}`;
-
                 const img = new Image();
                 img.onload = () => {
                     const isRotated90 = rotation % 180 !== 0;
                     const scale = isUpscaled ? 1.5 : 1;
-                    const w = Math.round(img.width * scale);
-                    const h = Math.round(img.height * scale);
-                    canvas.width = isRotated90 ? h : w;
-                    canvas.height = isRotated90 ? w : h;
+                    const w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+                    canvas.width = isRotated90 ? h : w; canvas.height = isRotated90 ? w : h;
                     ctx.clearRect(0, 0, canvas.width, canvas.height);
-                    if (activeBgColor) {
-                        ctx.fillStyle = activeBgColor;
-                        ctx.fillRect(0, 0, canvas.width, canvas.height);
-                    }
+                    if (activeBgColor) { ctx.fillStyle = activeBgColor; ctx.fillRect(0, 0, canvas.width, canvas.height); }
                     ctx.save();
                     ctx.translate(canvas.width / 2, canvas.height / 2);
                     ctx.rotate(((rotation + straightenAngle) * Math.PI) / 180);
                     ctx.filter = `brightness(${filters.brightness}%) contrast(${filters.contrast}%) saturate(${filters.saturate}%) blur(${filters.blur}px) grayscale(${filters.grayscale}%) hue-rotate(${filters.hue}deg)`;
                     ctx.drawImage(img, -w / 2, -h / 2, w, h);
                     ctx.restore();
-                    if (hasBorder2px) {
-                        ctx.strokeStyle = '#0f172a';
-                        ctx.lineWidth = 4;
-                        ctx.strokeRect(2, 2, canvas.width - 4, canvas.height - 4);
-                    }
+                    if (hasBorder2px) { ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4; ctx.strokeRect(2, 2, canvas.width - 4, canvas.height - 4); }
                 };
                 img.src = current.dataUrl;
             }
 
             function renderJointCanvas() {
-                const img1Data = trayImages.find(i => i.id === jointSelection[0]);
-                const img2Data = trayImages.find(i => i.id === jointSelection[1]);
-                if (!img1Data || !img2Data) return;
-                emptyState.classList.add('hidden');
-                previewWrapper.classList.remove('hidden');
-                document.getElementById('joint-mode-badge').classList.remove('hidden');
-                downloadBtn.disabled = false;
-
-                const img1 = new Image(), img2 = new Image();
-                let loaded = 0;
-                const drawBoth = () => {
+                const i1 = trayImages.find(i => i.id === jointSelection[0]), i2 = trayImages.find(i => i.id === jointSelection[1]);
+                if (!i1 || !i2) return;
+                emptyState.classList.add('hidden'); previewWrapper.classList.remove('hidden');
+                document.getElementById('joint-mode-badge').classList.remove('hidden'); downloadBtn.disabled = false;
+                const img1 = new Image(), img2 = new Image(); let loaded = 0;
+                const draw = () => {
                     if (++loaded < 2) return;
                     const slotW = 450, slotH = 560, gap = 16;
-                    canvas.width = slotW * 2 + gap * 3;
-                    canvas.height = slotH + gap * 2;
-                    ctx.fillStyle = activeBgColor || '#FFFFFF';
-                    ctx.fillRect(0, 0, canvas.width, canvas.height);
-                    ctx.drawImage(img1, gap, gap, slotW, slotH);
-                    ctx.drawImage(img2, slotW + gap * 2, gap, slotW, slotH);
+                    canvas.width = slotW * 2 + gap * 3; canvas.height = slotH + gap * 2;
+                    ctx.fillStyle = activeBgColor || '#FFFFFF'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img1, gap, gap, slotW, slotH); ctx.drawImage(img2, slotW + gap * 2, gap, slotW, slotH);
                 };
-                img1.onload = drawBoth; img2.onload = drawBoth;
-                img1.src = img1Data.dataUrl; img2.src = img2Data.dataUrl;
+                img1.onload = draw; img2.onload = draw; img1.src = i1.dataUrl; img2.src = i2.dataUrl;
             }
 
             const fileInput = document.getElementById('direct-file-input');
             document.getElementById('btn-upload-center').addEventListener('click', () => fileInput.click());
             document.getElementById('tray-upload-tile').addEventListener('click', () => fileInput.click());
-
-            async function handleDirectFiles(files) {
-                for (const file of files) {
+            fileInput.addEventListener('change', async (e) => {
+                for (const file of e.target.files) {
                     if (!file.type.startsWith('image/')) continue;
-                    const dataUrl = await compressImage(file, 1000, 0.85);
+                    const dataUrl = await compressImage(file, 1400, 0.85);
                     addImageToTray({ id: 'LOCAL-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), dataUrl, note: file.name, cin: activeCin, fromQR: false }, true);
                 }
-            }
-            fileInput.addEventListener('change', (e) => handleDirectFiles(e.target.files));
-
-            document.getElementById('btn-clear-tray').addEventListener('click', () => {
-                trayImages = [];
-                selectedImageId = null;
-                isJointMode = false;
-                renderTray();
-                renderCanvas();
             });
 
-            document.querySelectorAll('.color-swatch').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    activeBgColor = btn.dataset.color;
-                    renderCanvas();
-                });
+            document.getElementById('btn-clean-doc').addEventListener('click', async () => {
+                const current = trayImages.find(i => i.id === selectedImageId);
+                if (!current) return showToast('আগে ছবি সিলেক্ট করুন।', 'error');
+                current.dataUrl = await cleanDocumentDataUrl(current.dataUrl, straightenAngle);
+                renderTray(); renderCanvas();
+                showToast('ডকুমেন্ট ক্লিন ও শার্প করা হয়েছে!', 'success');
             });
-            document.getElementById('custom-bg-color').addEventListener('input', (e) => {
-                activeBgColor = e.target.value;
-                renderCanvas();
-            });
-            document.getElementById('toggle-border-2px').addEventListener('change', (e) => {
-                hasBorder2px = e.target.checked;
-                renderCanvas();
-            });
-            document.getElementById('btn-rotate-90').addEventListener('click', () => {
-                rotation = (rotation + 90) % 360;
-                document.getElementById('rotate-degree-label').textContent = `${rotation}°`;
-                renderCanvas();
-            });
-            document.getElementById('btn-reset-rotate').addEventListener('click', () => {
-                rotation = 0; straightenAngle = 0;
+
+            document.getElementById('btn-restore-original').addEventListener('click', () => {
+                const current = trayImages.find(i => i.id === selectedImageId);
+                if (!current || !originalImageBackup[current.id]) return;
+                current.dataUrl = originalImageBackup[current.id];
+                straightenAngle = 0; rotation = 0;
                 document.getElementById('straighten-slider').value = 0;
                 document.getElementById('val-straighten').textContent = '0°';
                 document.getElementById('rotate-degree-label').textContent = '0°';
-                renderCanvas();
-            });
-            document.getElementById('straighten-slider').addEventListener('input', (e) => {
-                straightenAngle = parseFloat(e.target.value);
-                document.getElementById('val-straighten').textContent = `${straightenAngle}°`;
-                renderCanvas();
-            });
-            document.getElementById('btn-auto-straighten').addEventListener('click', () => {
-                rotation = 0; straightenAngle = 0;
-                document.getElementById('straighten-slider').value = 0;
-                document.getElementById('val-straighten').textContent = '0°';
-                renderCanvas();
-                showToast('ছবি সোজা করা হয়েছে!', 'success');
+                renderTray(); renderCanvas();
+                showToast('আসল ছবি ফিরিয়ে আনা হয়েছে।', 'info');
             });
 
+            document.getElementById('btn-enhance').addEventListener('click', () => { filters.contrast = 122; filters.brightness = 106; filters.saturate = 112; renderCanvas(); showToast('Enhance applied!', 'success'); });
+            document.getElementById('btn-upscale').addEventListener('click', () => { isUpscaled = !isUpscaled; document.getElementById('upscale-badge').classList.toggle('hidden', !isUpscaled); renderCanvas(); });
+            document.getElementById('btn-clear-tray').addEventListener('click', () => { trayImages = []; selectedImageId = null; isJointMode = false; renderTray(); renderCanvas(); });
+            document.querySelectorAll('.color-swatch').forEach(b => b.addEventListener('click', () => { activeBgColor = b.dataset.color; renderCanvas(); }));
+            document.getElementById('custom-bg-color').addEventListener('input', (e) => { activeBgColor = e.target.value; renderCanvas(); });
+            document.getElementById('toggle-border-2px').addEventListener('change', (e) => { hasBorder2px = e.target.checked; renderCanvas(); });
+            document.getElementById('btn-rotate-90').addEventListener('click', () => { rotation = (rotation + 90) % 360; document.getElementById('rotate-degree-label').textContent = `${rotation}°`; renderCanvas(); });
+            document.getElementById('btn-reset-rotate').addEventListener('click', () => { rotation = 0; straightenAngle = 0; document.getElementById('straighten-slider').value = 0; document.getElementById('val-straighten').textContent = '0°'; document.getElementById('rotate-degree-label').textContent = '0°'; renderCanvas(); });
+            document.getElementById('straighten-slider').addEventListener('input', (e) => { straightenAngle = parseFloat(e.target.value); document.getElementById('val-straighten').textContent = `${straightenAngle}°`; renderCanvas(); });
             document.getElementById('btn-crop').addEventListener('click', () => document.getElementById('crop-status-box').classList.toggle('hidden'));
             document.getElementById('btn-cancel-crop').addEventListener('click', () => document.getElementById('crop-status-box').classList.add('hidden'));
             document.getElementById('btn-crop-passport').addEventListener('click', () => {
@@ -968,16 +777,14 @@
                 if (!current) return;
                 const img = new Image();
                 img.onload = () => {
-                    const targetRatio = 35 / 45;
+                    const ratio = 35 / 45;
                     let sx = 0, sy = 0, sw = img.width, sh = img.height;
-                    if (sw / sh > targetRatio) { sw = Math.round(sh * targetRatio); sx = Math.round((img.width - sw) / 2); }
-                    else { sh = Math.round(sw / targetRatio); sy = Math.round((img.height - sh) / 2); }
-                    const out = document.createElement('canvas');
-                    out.width = 413; out.height = 531;
+                    if (sw / sh > ratio) { sw = Math.round(sh * ratio); sx = Math.round((img.width - sw) / 2); }
+                    else { sh = Math.round(sw / ratio); sy = Math.round((img.height - sh) / 2); }
+                    const out = document.createElement('canvas'); out.width = 413; out.height = 531;
                     out.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, out.width, out.height);
                     current.dataUrl = out.toDataURL('image/png');
                     renderTray(); renderCanvas();
-                    showToast('Passport 35×45mm ক্রপ সম্পন্ন!', 'success');
                 };
                 img.src = current.dataUrl;
             });
@@ -986,36 +793,28 @@
                 document.getElementById('bg-remove-box').classList.remove('hidden');
                 const current = trayImages.find(i => i.id === selectedImageId);
                 if (!current) return;
-                if (!originalImageBackup[current.id]) originalImageBackup[current.id] = current.dataUrl;
                 const img = new Image();
                 img.onload = () => {
-                    const c = document.createElement('canvas');
-                    c.width = img.width; c.height = img.height;
-                    const cctx = c.getContext('2d');
-                    cctx.drawImage(img, 0, 0);
-                    const d = cctx.getImageData(0, 0, c.width, c.height);
-                    const px = d.data;
-                    const rBg = px[0], gBg = px[1], bBg = px[2];
+                    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+                    const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+                    const d = g.getImageData(0, 0, c.width, c.height); const px = d.data;
+                    const [rBg, gBg, bBg] = [px[0], px[1], px[2]];
                     for (let i = 0; i < px.length; i += 4) {
-                        const dist = Math.hypot(px[i] - rBg, px[i + 1] - gBg, px[i + 2] - bBg);
-                        if (dist < bgTolerance * 2.2) px[i + 3] = 0;
+                        if (Math.hypot(px[i] - rBg, px[i + 1] - gBg, px[i + 2] - bBg) < bgTolerance * 2.2) px[i + 3] = 0;
                     }
-                    cctx.putImageData(d, 0, 0);
-                    current.dataUrl = c.toDataURL('image/png');
+                    g.putImageData(d, 0, 0); current.dataUrl = c.toDataURL('image/png');
                     renderTray(); renderCanvas();
-                    showToast('ব্যাকগ্রাউন্ড রিমুভ সম্পন্ন!', 'success');
                 };
-                img.src = originalImageBackup[current.id];
+                img.src = originalImageBackup[current.id] || current.dataUrl;
             });
 
+            // Joint Photo
             const jointModal = document.getElementById('joint-modal');
             const jointPickerGrid = document.getElementById('joint-picker-grid');
             const confirmJointBtn = document.getElementById('btn-confirm-joint');
             document.getElementById('btn-joint-photo').addEventListener('click', () => {
                 if (trayImages.length < 2) return showToast('অন্তত ২টি ছবি প্রয়োজন।', 'error');
-                jointSelection = [];
-                confirmJointBtn.disabled = true;
-                confirmJointBtn.textContent = 'Combine Selected (0/2)';
+                jointSelection = []; confirmJointBtn.disabled = true; confirmJointBtn.textContent = 'Combine Selected (0/2)';
                 jointPickerGrid.innerHTML = '';
                 trayImages.forEach((item) => {
                     const b = document.createElement('button');
@@ -1034,12 +833,9 @@
             });
             document.getElementById('btn-close-joint-modal').addEventListener('click', () => jointModal.classList.add('hidden'));
             document.getElementById('btn-cancel-joint').addEventListener('click', () => jointModal.classList.add('hidden'));
-            confirmJointBtn.addEventListener('click', () => {
-                isJointMode = true;
-                jointModal.classList.add('hidden');
-                renderCanvas();
-            });
+            confirmJointBtn.addEventListener('click', () => { isJointMode = true; jointModal.classList.add('hidden'); renderCanvas(); });
 
+            // A4 Print Sheet
             const a4Modal = document.getElementById('a4-modal');
             const a4Canvas = document.getElementById('a4-canvas');
             const a4Ctx = a4Canvas.getContext('2d');
@@ -1048,53 +844,49 @@
                 const A4W = 1240, A4H = 1754;
                 a4Canvas.width = A4W; a4Canvas.height = A4H;
                 a4Ctx.fillStyle = '#FFFFFF'; a4Ctx.fillRect(0, 0, A4W, A4H);
-                const src = !emptyState.classList.contains('hidden') ? null : canvas.toDataURL('image/png');
-                if (!src) return;
-                const count = mode === 'passport8' ? 8 : (mode === 'passport12' ? 12 : 16);
-                const cols = 4, rows = Math.ceil(count / 4), margin = 60, gap = 24;
-                const cellW = Math.floor((A4W - margin * 2 - gap * (cols - 1)) / cols);
-                const cellH = Math.floor(cellW * (45 / 35));
-                const im = new Image();
-                im.onload = () => {
-                    for (let i = 0; i < count; i++) {
-                        const x = margin + (i % cols) * (cellW + gap);
-                        const y = margin + Math.floor(i / cols) * (cellH + gap);
-                        a4Ctx.drawImage(im, x, y, cellW, cellH);
-                        a4Ctx.strokeStyle = '#94a3b8'; a4Ctx.lineWidth = 2; a4Ctx.strokeRect(x, y, cellW, cellH);
-                    }
-                };
-                im.src = src;
+                if (emptyState.classList.contains('hidden')) {
+                    const im = new Image();
+                    im.onload = () => {
+                        if (mode === 'doc') {
+                            const pad = 64, maxW = A4W - pad * 2, maxH = A4H - pad * 2;
+                            const scale = Math.min(maxW / im.width, maxH / im.height);
+                            const w = im.width * scale, h = im.height * scale;
+                            a4Ctx.drawImage(im, (A4W - w) / 2, (A4H - h) / 2, w, h);
+                        } else {
+                            const count = mode === 'passport8' ? 8 : (mode === 'passport12' ? 12 : 16);
+                            const cols = 4, margin = 60, gap = 24;
+                            const cellW = Math.floor((A4W - margin * 2 - gap * (cols - 1)) / cols);
+                            const cellH = Math.floor(cellW * (45 / 35));
+                            for (let i = 0; i < count; i++) {
+                                const x = margin + (i % cols) * (cellW + gap), y = margin + Math.floor(i / cols) * (cellH + gap);
+                                a4Ctx.drawImage(im, x, y, cellW, cellH);
+                                a4Ctx.strokeStyle = '#94a3b8'; a4Ctx.lineWidth = 2; a4Ctx.strokeRect(x, y, cellW, cellH);
+                            }
+                        }
+                    };
+                    im.src = canvas.toDataURL('image/png');
+                }
             }
+            document.querySelectorAll('.a4-layout-btn').forEach(btn => btn.addEventListener('click', () => renderA4Sheet(btn.dataset.a4Layout)));
             document.getElementById('btn-a4-sheet').addEventListener('click', () => {
                 if (!trayImages.length) return showToast('আগে ছবি আপলোড করুন!', 'error');
-                renderA4Sheet(a4LayoutMode);
-                a4Modal.classList.remove('hidden');
+                renderA4Sheet(a4LayoutMode); a4Modal.classList.remove('hidden');
             });
             document.getElementById('btn-close-a4-modal').addEventListener('click', () => a4Modal.classList.add('hidden'));
             document.getElementById('btn-download-a4').addEventListener('click', () => {
-                const a = document.createElement('a');
-                a.download = `${activeCin}-A4-${a4LayoutMode}.png`;
-                a.href = a4Canvas.toDataURL('image/png');
-                a.click();
+                const a = document.createElement('a'); a.download = `${activeCin}-A4-${a4LayoutMode}.png`; a.href = a4Canvas.toDataURL('image/png'); a.click();
             });
             document.getElementById('btn-print-a4').addEventListener('click', () => {
                 const w = window.open('', '_blank');
-                if (w) {
-                    w.document.write(`<img src="${a4Canvas.toDataURL('image/png')}" style="width:100%" onload="window.print();window.close();">`);
-                    w.document.close();
-                }
+                if (w) { w.document.write(`<img src="${a4Canvas.toDataURL('image/png')}" style="width:100%" onload="window.print();window.close();">`); w.document.close(); }
             });
-
             downloadBtn.addEventListener('click', () => {
-                const a = document.createElement('a');
-                a.download = `${activeCin}-photo-${Date.now()}.png`;
-                a.href = canvas.toDataURL('image/png');
-                a.click();
+                const a = document.createElement('a'); a.download = `${activeCin}-photo-${Date.now()}.png`; a.href = canvas.toDataURL('image/png'); a.click();
             });
 
             if (localChannel) {
                 localChannel.onmessage = (event) => {
-                    if (!qrLiveToggle.checked) return;
+                    if (!document.getElementById('qr-live-toggle').checked) return;
                     const msg = event.data;
                     if (msg?.type === 'NEW_PHOTO' && msg.payload) {
                         const p = msg.payload;
@@ -1105,25 +897,30 @@
             }
 
             const connText = document.getElementById('connection-text');
+            const connDot = document.getElementById('conn-dot');
             if (!isSandboxPreview && typeof Peer !== 'undefined') {
-                try {
-                    const receiverPeer = new Peer(peerServerId, peerIceConfig);
-                    receiverPeer.on('open', () => { if (connText) connText.textContent = 'Live P2P Ready'; });
-                    receiverPeer.on('error', () => { if (connText) connText.textContent = 'P2P Retry...'; });
-                    receiverPeer.on('connection', (conn) => {
-                        if (connText) connText.textContent = 'Mobile Connected';
-                        conn.on('data', (data) => {
-                            if (!qrLiveToggle.checked) return;
-                            if (data?.type === 'NEW_PHOTO' && data.payload) {
-                                const p = data.payload;
-                                addImageToTray({ id: 'P2P-' + p.createdAt, dataUrl: p.dataUrl, note: p.note, cin: p.cin || activeCin, fromQR: true }, true);
-                                showToast(`নতুন ছবি এসেছে! (${p.cin || activeCin})`, 'success');
-                            }
-                        });
+                const receiverPeer = new Peer(peerServerId, peerIceConfig);
+                receiverPeer.on('open', () => {
+                    connText.textContent = 'Live P2P Ready';
+                    connDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                });
+                receiverPeer.on('error', () => {
+                    connText.textContent = 'P2P Retry...';
+                    connDot.className = 'w-2 h-2 rounded-full bg-rose-400';
+                });
+                receiverPeer.on('connection', (conn) => {
+                    connText.textContent = 'Mobile Connected';
+                    connDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+                    conn.on('data', (data) => {
+                        if (!document.getElementById('qr-live-toggle').checked) return;
+                        if (data?.type === 'NEW_PHOTO' && data.payload) {
+                            const p = data.payload;
+                            try { conn.send({ type: 'ACK', createdAt: p.createdAt }); } catch {}
+                            addImageToTray({ id: 'P2P-' + p.createdAt, dataUrl: p.dataUrl, note: p.note, cin: p.cin || activeCin, fromQR: true }, true);
+                            showToast(`নতুন ডকুমেন্ট এসেছে ও ক্লিন হয়েছে! (${p.cin || activeCin})`, 'success');
+                        }
                     });
-                } catch {}
-            } else if (connText) {
-                connText.textContent = 'Local Sync Mode';
+                });
             }
 
             refreshQrCodeDisplay();

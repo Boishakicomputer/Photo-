@@ -282,7 +282,7 @@
                     <button id="customer-clear-img" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-slate-900/90 text-white text-xs flex items-center justify-center cursor-pointer">✕</button>
                 </div>
                 <input id="customer-note-input" type="text" placeholder="নাম বা নোট লিখুন (ঐচ্ছিক)" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white placeholder-slate-400 outline-none focus:border-emerald-500">
-                <button id="customer-send-btn" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-emerald-500/20">
+                <button id="customer-send-btn" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-emerald-500/20">
                     <i data-lucide="send" class="w-4 h-4"></i>
                     <span>Send Photo Now (পাঠিয়ে দিন)</span>
                 </button>
@@ -434,24 +434,44 @@
             setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3500);
         }
 
-        function compressImage(file, maxWidth = 960, quality = 0.68) {
+        function fileToDataUrl(file) {
             return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    const img = new Image();
-                    img.onload = () => {
+                const r = new FileReader();
+                r.onload = (e) => resolve(e.target.result);
+                r.onerror = () => reject(new Error('FileReader error'));
+                r.readAsDataURL(file);
+            });
+        }
+
+        // Fast compression with hard timeout so mobile browsers never hang
+        function compressImage(file, maxWidth = 900, quality = 0.65) {
+            return new Promise((resolve, reject) => {
+                let done = false;
+                const finish = (fn, val) => { if (!done) { done = true; clearTimeout(timer); fn(val); } };
+                const timer = setTimeout(() => finish(reject, new Error('Compression timeout')), 4000);
+
+                const objUrl = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = () => {
+                    try {
                         const c = document.createElement('canvas');
-                        let w = img.width, h = img.height;
+                        let w = img.naturalWidth || img.width;
+                        let h = img.naturalHeight || img.height;
                         if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
                         c.width = w; c.height = h;
                         c.getContext('2d').drawImage(img, 0, 0, w, h);
-                        resolve(c.toDataURL('image/jpeg', quality));
-                    };
-                    img.onerror = reject;
-                    img.src = e.target.result;
+                        URL.revokeObjectURL(objUrl);
+                        finish(resolve, c.toDataURL('image/jpeg', quality));
+                    } catch (err) {
+                        URL.revokeObjectURL(objUrl);
+                        finish(reject, err);
+                    }
                 };
-                reader.onerror = reject;
-                reader.readAsDataURL(file);
+                img.onerror = () => {
+                    URL.revokeObjectURL(objUrl);
+                    finish(reject, new Error('Image decode failed'));
+                };
+                img.src = objUrl;
             });
         }
 
@@ -481,6 +501,7 @@
                     g.putImageData(frame, 0, 0);
                     resolve(c.toDataURL('image/jpeg', 0.92));
                 };
+                img.onerror = () => resolve(dataUrl);
                 img.src = dataUrl;
             });
         }
@@ -508,6 +529,7 @@
                         showToast(`Relay Error: HTTP ${res.status}`, 'error');
                         return false;
                     }
+                    if (idx < total - 1) await new Promise(r => setTimeout(r, 80));
                 } catch (err) {
                     showToast(`Network/CORS Error: ${err.message}`, 'error');
                     return false;
@@ -536,6 +558,13 @@
                 };
                 statusBadge.className = `mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-medium ${map[tone]}`;
                 statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-current"></span><span>${text}</span>`;
+            }
+
+            function resetSendButton() {
+                const sendBtn = document.getElementById('customer-send-btn');
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>Send Photo Now (পাঠিয়ে দিন)</span>`;
+                lucide.createIcons();
             }
 
             function tryPeerSend(payload) {
@@ -578,19 +607,16 @@
                 imgWrap.classList.remove('hidden');
 
                 try {
-                    pendingDataUrl = await compressImage(file, 960, 0.68);
+                    pendingDataUrl = await compressImage(file, 900, 0.65);
                 } catch {
-                    pendingDataUrl = await new Promise((resolve, reject) => {
-                        const r = new FileReader();
-                        r.onload = (ev) => resolve(ev.target.result);
-                        r.onerror = reject;
-                        r.readAsDataURL(file);
-                    }).catch(() => null);
+                    try {
+                        pendingDataUrl = await fileToDataUrl(file);
+                    } catch {
+                        pendingDataUrl = null;
+                    }
                 } finally {
                     isCompressing = false;
-                    sendBtn.disabled = false;
-                    sendBtn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>Send Photo Now (পাঠিয়ে দিন)</span>`;
-                    lucide.createIcons();
+                    resetSendButton();
                 }
 
                 if (!pendingDataUrl) {
@@ -599,13 +625,20 @@
                 showToast('ছবি রেডি! Send বাটনে চাপ দিন।', 'success');
             }
 
-            document.getElementById('customer-camera-input').addEventListener('change', (e) => e.target.files?.[0] && handleCustomerFile(e.target.files[0]));
-            document.getElementById('customer-gallery-input').addEventListener('change', (e) => e.target.files?.[0] && handleCustomerFile(e.target.files[0]));
-            document.getElementById('customer-clear-img').addEventListener('click', () => { pendingDataUrl = null; previewImg.src = ''; imgWrap.classList.add('hidden'); });
+            document.getElementById('customer-camera-input').addEventListener('change', (e) => {
+                if (e.target.files?.[0]) handleCustomerFile(e.target.files[0]);
+            });
+            document.getElementById('customer-gallery-input').addEventListener('change', (e) => {
+                if (e.target.files?.[0]) handleCustomerFile(e.target.files[0]);
+            });
+            document.getElementById('customer-clear-img').addEventListener('click', () => {
+                pendingDataUrl = null; previewImg.src = ''; imgWrap.classList.add('hidden');
+            });
 
             document.getElementById('customer-send-btn').addEventListener('click', async () => {
-                if (isCompressing) return showToast('ছবি এখনো রেডি হচ্ছে, ১ সেকেন্ড অপেক্ষা করুন।', 'info');
+                if (isCompressing) return showToast('ছবি এখনো রেডি হচ্ছে, একটু অপেক্ষা করুন।', 'info');
                 if (!pendingDataUrl) return showToast('আগে ছবি সিলেক্ট করুন।', 'info');
+
                 const btn = document.getElementById('customer-send-btn');
                 btn.disabled = true; btn.textContent = 'Sending...';
                 setMobileStatus('পাঠানো হচ্ছে...', 'amber');
@@ -625,9 +658,7 @@
                     sent = await sendRelayChunks(payload);
                 }
 
-                btn.disabled = false;
-                btn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>Send Photo Now (পাঠিয়ে দিন)</span>`;
-                lucide.createIcons();
+                resetSendButton();
 
                 if (!sent && !isSandboxPreview) {
                     setMobileStatus('পাঠানো যায়নি! নেট চেক করুন', 'rose');
@@ -771,7 +802,7 @@
             fileInput.addEventListener('change', async (e) => {
                 for (const file of e.target.files) {
                     if (!file.type.startsWith('image/')) continue;
-                    const dataUrl = await compressImage(file, 1400, 0.85);
+                    const dataUrl = await compressImage(file, 1400, 0.85).catch(() => fileToDataUrl(file));
                     addImageToTray({ id: 'LOCAL-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), dataUrl, note: file.name, cin: activeCin, fromQR: false }, true);
                 }
             });

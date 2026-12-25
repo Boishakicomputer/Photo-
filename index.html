@@ -522,7 +522,7 @@
             document.getElementById('customer-session-label').textContent = sessionId;
             document.getElementById('customer-cin-label').textContent = activeCin;
 
-            let pendingDataUrl = null, senderPeer = null;
+            let pendingDataUrl = null, senderPeer = null, isCompressing = false;
             const previewImg = document.getElementById('customer-preview-img');
             const imgWrap = document.getElementById('customer-img-wrap');
             const successBox = document.getElementById('customer-success-box');
@@ -562,15 +562,39 @@
             }
 
             async function handleCustomerFile(file) {
-                if (!file || !file.type.startsWith('image/')) return showToast('সঠিক ছবি সিলেক্ট করুন।', 'error');
-                successBox.classList.add('hidden'); successBox.classList.remove('flex');
+                if (!file) return showToast('ফাইল পাওয়া যায়নি।', 'error');
+                const isImg = (file.type && file.type.startsWith('image/')) || /\.(jpe?g|png|webp|heic|heif)$/i.test(file.name || '');
+                if (!isImg) return showToast('সঠিক ছবি সিলেক্ট করুন।', 'error');
+
+                const sendBtn = document.getElementById('customer-send-btn');
+                isCompressing = true;
+                pendingDataUrl = null;
+                sendBtn.disabled = true;
+                sendBtn.textContent = 'ছবি রেডি হচ্ছে...';
+
+                successBox.classList.add('hidden');
+                successBox.classList.remove('flex');
                 previewImg.src = URL.createObjectURL(file);
                 imgWrap.classList.remove('hidden');
-                try { pendingDataUrl = await compressImage(file, 960, 0.68); }
-                catch {
-                    const r = new FileReader();
-                    r.onload = (ev) => { pendingDataUrl = ev.target.result; };
-                    r.readAsDataURL(file);
+
+                try {
+                    pendingDataUrl = await compressImage(file, 960, 0.68);
+                } catch {
+                    pendingDataUrl = await new Promise((resolve, reject) => {
+                        const r = new FileReader();
+                        r.onload = (ev) => resolve(ev.target.result);
+                        r.onerror = reject;
+                        r.readAsDataURL(file);
+                    }).catch(() => null);
+                } finally {
+                    isCompressing = false;
+                    sendBtn.disabled = false;
+                    sendBtn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>Send Photo Now (পাঠিয়ে দিন)</span>`;
+                    lucide.createIcons();
+                }
+
+                if (!pendingDataUrl) {
+                    return showToast('ছবি প্রসেস করা যায়নি, অন্য ছবি দিন।', 'error');
                 }
                 showToast('ছবি রেডি! Send বাটনে চাপ দিন।', 'success');
             }
@@ -580,6 +604,7 @@
             document.getElementById('customer-clear-img').addEventListener('click', () => { pendingDataUrl = null; previewImg.src = ''; imgWrap.classList.add('hidden'); });
 
             document.getElementById('customer-send-btn').addEventListener('click', async () => {
+                if (isCompressing) return showToast('ছবি এখনো রেডি হচ্ছে, ১ সেকেন্ড অপেক্ষা করুন।', 'info');
                 if (!pendingDataUrl) return showToast('আগে ছবি সিলেক্ট করুন।', 'info');
                 const btn = document.getElementById('customer-send-btn');
                 btn.disabled = true; btn.textContent = 'Sending...';

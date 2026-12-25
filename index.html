@@ -74,7 +74,7 @@
                 </button>
                 <div class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 flex items-center gap-1.5 text-xs">
                     <span id="conn-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                    <span id="connection-text" class="text-slate-300">Ready v5</span>
+                    <span id="connection-text" class="text-slate-300">Ready v6</span>
                 </div>
                 <button id="btn-open-credits" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs cursor-pointer">Credits</button>
                 <button id="download-main-btn" disabled class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-semibold text-xs flex items-center gap-1.5 cursor-pointer">
@@ -259,7 +259,7 @@
                 <p class="text-xs text-slate-400">CIN: <span id="customer-cin-label" class="text-indigo-400 font-mono font-bold"></span> • Session: <span id="customer-session-label" class="text-emerald-400 font-mono"></span></p>
                 <div id="mobile-conn-status" class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-medium">
                     <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                    <span>Ready v5</span>
+                    <span>Ready v6</span>
                 </div>
             </div>
 
@@ -391,7 +391,7 @@
         const peerServerId = `boishaki-qr-studio-${sessionId}`;
         const relayTopic = `boishaki-qr-${sessionId.toLowerCase()}`;
         const relayBase = 'https://ntfy.sh';
-        const APP_VERSION = 'v5';
+        const APP_VERSION = 'v6';
 
         const peerIceConfig = {
             config: {
@@ -504,7 +504,11 @@
             document.getElementById('customer-session-label').textContent = sessionId;
             document.getElementById('customer-cin-label').textContent = activeCin;
 
-            let pendingDataUrl = null, senderPeer = null;
+            let pendingDataUrl = null;
+            let pendingFile = null;
+            let senderPeer = null;
+            const camInput = document.getElementById('customer-camera-input');
+            const galInput = document.getElementById('customer-gallery-input');
             const previewImg = document.getElementById('customer-preview-img');
             const imgWrap = document.getElementById('customer-img-wrap');
             const successBox = document.getElementById('customer-success-box');
@@ -551,7 +555,8 @@
             }
 
             async function handleCustomerFile(file) {
-                if (!file) return showToast('ফাইল পাওয়া যায়নি।', 'error');
+                if (!file) return;
+                pendingFile = file;
                 successBox.classList.add('hidden'); successBox.classList.remove('flex');
                 try {
                     pendingDataUrl = await readFileInstant(file);
@@ -563,12 +568,33 @@
                 }
             }
 
-            document.getElementById('customer-camera-input').addEventListener('change', (e) => e.target.files?.[0] && handleCustomerFile(e.target.files[0]));
-            document.getElementById('customer-gallery-input').addEventListener('change', (e) => e.target.files?.[0] && handleCustomerFile(e.target.files[0]));
-            document.getElementById('customer-clear-img').addEventListener('click', () => { pendingDataUrl = null; previewImg.src = ''; imgWrap.classList.add('hidden'); });
+            camInput.addEventListener('change', (e) => {
+                const f = e.target.files?.[0];
+                if (f) handleCustomerFile(f);
+                e.target.value = '';
+            });
+            galInput.addEventListener('change', (e) => {
+                const f = e.target.files?.[0];
+                if (f) handleCustomerFile(f);
+                e.target.value = '';
+            });
+            document.getElementById('customer-clear-img').addEventListener('click', () => {
+                pendingDataUrl = null; pendingFile = null; previewImg.src = ''; imgWrap.classList.add('hidden');
+            });
 
             document.getElementById('customer-send-btn').addEventListener('click', async () => {
-                if (!pendingDataUrl) return showToast('আগে ছবি সিলেক্ট করুন।', 'info');
+                // Backup check: if pendingDataUrl is not ready yet, read pendingFile directly
+                if (!pendingDataUrl && pendingFile) {
+                    try {
+                        pendingDataUrl = await readFileInstant(pendingFile);
+                    } catch {
+                        return showToast('ছবি পড়া যায়নি, আবার সিলেক্ট করুন।', 'error');
+                    }
+                }
+                if (!pendingDataUrl) {
+                    return showToast('আগে ছবি সিলেক্ট করুন।', 'info');
+                }
+
                 const btn = document.getElementById('customer-send-btn');
                 btn.disabled = true; btn.textContent = 'Sending...';
                 setMobileStatus('পাঠানো হচ্ছে...', 'amber');
@@ -597,6 +623,7 @@
                 imgWrap.classList.add('hidden'); previewImg.src = '';
                 document.getElementById('customer-note-input').value = '';
                 pendingDataUrl = null;
+                pendingFile = null;
                 successBox.classList.remove('hidden'); successBox.classList.add('flex');
                 setMobileStatus('PC-তে পাঠানো হয়েছে ✓', 'emerald');
                 showToast('ছবি পাঠানো হয়েছে!', 'success');

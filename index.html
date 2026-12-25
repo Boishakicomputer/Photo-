@@ -59,7 +59,7 @@
                 </div>
                 <div>
                     <h1 class="text-sm font-bold leading-tight">Photo Studio & QR Receiver</h1>
-                    <p class="text-[11px] text-slate-400 leading-tight">Auto Clean Doc + P2P & Relay</p>
+                    <p class="text-[11px] text-slate-400 leading-tight">Auto Clean Doc + Relay & P2P</p>
                 </div>
             </div>
 
@@ -375,7 +375,7 @@
             </div>
             <div class="text-xs text-slate-300 space-y-2">
                 <p><strong class="text-emerald-400">Studio:</strong> Photo Studio & QR Receiver</p>
-                <p><strong class="text-indigo-300">Transport:</strong> Relay Fallback + PeerJS</p>
+                <p><strong class="text-indigo-300">Transport:</strong> Chunked Relay + PeerJS</p>
                 <p><strong class="text-sky-300">QR:</strong> QRServer API</p>
             </div>
         </div>
@@ -431,10 +431,10 @@
             toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs transition-all duration-300 ${colors[type] || colors.info}`;
             toast.textContent = message;
             container.appendChild(toast);
-            setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3200);
+            setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3500);
         }
 
-        function compressImage(file, maxWidth = 1100, quality = 0.72) {
+        function compressImage(file, maxWidth = 960, quality = 0.68) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
                 reader.onload = (e) => {
@@ -487,9 +487,10 @@
 
         async function sendRelayChunks(payload) {
             const raw = JSON.stringify(payload);
-            const chunkSize = 180000;
+            const chunkSize = 3500;
             const total = Math.ceil(raw.length / chunkSize);
             const msgId = 'M-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+
             for (let idx = 0; idx < total; idx++) {
                 const body = JSON.stringify({
                     type: 'PHOTO_CHUNK',
@@ -498,11 +499,19 @@
                     total,
                     data: raw.slice(idx * chunkSize, (idx + 1) * chunkSize)
                 });
-                const res = await fetch(`${relayBase}/${encodeURIComponent(relayTopic)}`, {
-                    method: 'POST',
-                    body
-                });
-                if (!res.ok) return false;
+                try {
+                    const res = await fetch(`${relayBase}/${encodeURIComponent(relayTopic)}`, {
+                        method: 'POST',
+                        body
+                    });
+                    if (!res.ok) {
+                        showToast(`Relay Error: HTTP ${res.status}`, 'error');
+                        return false;
+                    }
+                } catch (err) {
+                    showToast(`Network/CORS Error: ${err.message}`, 'error');
+                    return false;
+                }
             }
             return true;
         }
@@ -534,12 +543,12 @@
                     if (isSandboxPreview || typeof Peer === 'undefined') return resolve(false);
                     try {
                         if (!senderPeer || senderPeer.destroyed) senderPeer = new Peer(undefined, peerIceConfig);
-                        const timer = setTimeout(() => resolve(false), 3500);
+                        const timer = setTimeout(() => resolve(false), 3000);
                         const onReady = () => {
                             const conn = senderPeer.connect(peerServerId, { reliable: true });
                             conn.on('open', () => {
                                 conn.send({ type: 'NEW_PHOTO', payload });
-                                setTimeout(() => { clearTimeout(timer); resolve(true); }, 400);
+                                setTimeout(() => { clearTimeout(timer); resolve(true); }, 350);
                             });
                             conn.on('error', () => { clearTimeout(timer); resolve(false); });
                         };
@@ -557,7 +566,7 @@
                 successBox.classList.add('hidden'); successBox.classList.remove('flex');
                 previewImg.src = URL.createObjectURL(file);
                 imgWrap.classList.remove('hidden');
-                try { pendingDataUrl = await compressImage(file, 1050, 0.7); }
+                try { pendingDataUrl = await compressImage(file, 960, 0.68); }
                 catch {
                     const r = new FileReader();
                     r.onload = (ev) => { pendingDataUrl = ev.target.result; };
@@ -893,7 +902,6 @@
                 };
             }
 
-            // Relay SSE Receiver (works across mobile data / NAT)
             if (!isSandboxPreview && typeof EventSource !== 'undefined') {
                 const chunkBuckets = new Map();
                 const es = new EventSource(`${relayBase}/${encodeURIComponent(relayTopic)}/sse`);
@@ -913,7 +921,6 @@
                 };
             }
 
-            // PeerJS Receiver (optional fast path)
             const connText = document.getElementById('connection-text');
             if (!isSandboxPreview && typeof Peer !== 'undefined') {
                 try {

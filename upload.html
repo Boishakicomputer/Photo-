@@ -7,24 +7,23 @@
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: #0b1220; color: #f1f5f9; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
-    .card { width: 100%; max-width: 420px; background: #111b2e; border: 1px solid #24344d; border-radius: 18px; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,.45); }
+    .card { width: 100%; max-width: 420px; background: #111b2e; border: 1px solid #24344d; border-radius: 18px; padding: 20px; }
     h1 { margin: 0 0 6px; font-size: 20px; text-align: center; }
     .meta { text-align: center; font-size: 12px; color: #94a3b8; margin-bottom: 14px; }
     .meta b { color: #38bdf8; font-family: monospace; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .pick { position: relative; border-radius: 14px; padding: 16px 10px; text-align: center; font-weight: 700; font-size: 14px; cursor: pointer; overflow: hidden; border: 1px solid transparent; }
+    .pick { position: relative; border-radius: 14px; padding: 16px 10px; text-align: center; font-weight: 700; font-size: 14px; cursor: pointer; overflow: hidden; }
     .pick.cam { background: #2563eb; color: #fff; }
-    .pick.gal { background: #1e293b; color: #e2e8f0; border-color: #334155; }
+    .pick.gal { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
     .pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
     .preview-box { display: none; background: #090f1a; border: 1px solid #24344d; border-radius: 12px; padding: 10px; margin-bottom: 12px; }
-    .preview-box img { width: 100%; max-height: 240px; object-fit: contain; border-radius: 8px; display: block; }
+    .preview-box img { width: 100%; max-height: 220px; object-fit: contain; border-radius: 8px; display: block; }
     .file-info { font-size: 11px; color: #cbd5e1; margin-top: 8px; word-break: break-all; }
     input[type="text"] { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid #334155; background: #0b1220; color: #fff; font-size: 13px; margin-bottom: 12px; outline: none; }
     .btn { width: 100%; padding: 13px; border: 0; border-radius: 12px; font-weight: 800; font-size: 15px; cursor: pointer; background: #10b981; color: #052e16; }
     .btn:disabled { opacity: .5; cursor: not-allowed; }
-    .status { margin-top: 12px; font-size: 12px; padding: 10px 12px; border-radius: 10px; background: #090f1a; border: 1px solid #24344d; color: #a7f3d0; }
+    .status { margin-top: 12px; font-size: 12px; padding: 10px 12px; border-radius: 10px; background: #090f1a; border: 1px solid #24344d; color: #a7f3d0; word-break: break-word; }
     .status.err { color: #fecaca; border-color: #7f1d1d; background: #2a0d12; }
-    .hint { margin-top: 12px; font-size: 11px; color: #94a3b8; line-height: 1.5; text-align: center; }
   </style>
 </head>
 <body>
@@ -33,14 +32,8 @@
     <div class="meta">CIN: <b id="cinLabel">-</b> • Session: <b id="sessionLabel">-</b></div>
 
     <div class="grid">
-      <label class="pick cam">
-        📷 Camera
-        <input id="camInput" type="file" accept="image/*" capture="environment" />
-      </label>
-      <label class="pick gal">
-        🖼️ Gallery
-        <input id="galInput" type="file" accept="image/*" />
-      </label>
+      <label class="pick cam">📷 Camera<input id="camInput" type="file" accept="image/*" capture="environment" /></label>
+      <label class="pick gal">🖼️ Gallery<input id="galInput" type="file" accept="image/*" /></label>
     </div>
 
     <div id="previewBox" class="preview-box">
@@ -50,11 +43,7 @@
 
     <input id="noteInput" type="text" placeholder="নাম বা নোট লিখুন (ঐচ্ছিক)" />
     <button id="sendBtn" class="btn" type="button">পাঠিয়ে দিন (Send)</button>
-
     <div id="statusBox" class="status">রেডি — Camera বা Gallery থেকে ছবি সিলেক্ট করুন</div>
-    <div class="hint">
-      টিপস: ছবি না উঠলে QR স্ক্যানারের <b>⋮ → Open in Chrome/Safari</b> দিয়ে খুলুন।
-    </div>
   </div>
 
   <script>
@@ -87,63 +76,80 @@
       statusBox.className = isErr ? 'status err' : 'status';
     }
 
-    function compressToJpeg(file, maxSide = 1100, quality = 0.78) {
+    function readAsDataUrl(file) {
       return new Promise((resolve, reject) => {
-        const url = URL.createObjectURL(file);
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = () => reject(new Error('FileReader failed'));
+        r.readAsDataURL(file);
+      });
+    }
+
+    async function compressToJpeg(file, maxSide = 900, quality = 0.65) {
+      const rawUrl = await readAsDataUrl(file);
+      return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
           try {
             let w = img.width, h = img.height;
             if (w > maxSide || h > maxSide) {
               const s = Math.min(maxSide / w, maxSide / h);
-              w = Math.round(w * s);
-              h = Math.round(h * s);
+              w = Math.max(1, Math.round(w * s));
+              h = Math.max(1, Math.round(h * s));
             }
             const c = document.createElement('canvas');
-            c.width = w;
-            c.height = h;
+            c.width = w; c.height = h;
             c.getContext('2d').drawImage(img, 0, 0, w, h);
-            const out = c.toDataURL('image/jpeg', quality);
-            URL.revokeObjectURL(url);
-            resolve(out);
-          } catch (e) {
-            URL.revokeObjectURL(url);
-            reject(e);
+            resolve(c.toDataURL('image/jpeg', quality));
+          } catch {
+            resolve(rawUrl);
           }
         };
-        img.onerror = () => {
-          URL.revokeObjectURL(url);
-          reject(new Error('Image decode failed'));
-        };
-        img.src = url;
+        img.onerror = () => resolve(rawUrl);
+        img.src = rawUrl;
       });
     }
 
+    async function postChunkWithRetry(body, retries = 2) {
+      for (let attempt = 0; attempt <= retries; attempt++) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 10000);
+        try {
+          const res = await fetch(`${relayBase}/${encodeURIComponent(topic)}`, {
+            method: 'POST',
+            body,
+            signal: ctrl.signal
+          });
+          clearTimeout(timer);
+          if (res.ok) return true;
+        } catch {
+          clearTimeout(timer);
+        }
+        await new Promise(r => setTimeout(r, 350));
+      }
+      return false;
+    }
+
     async function sendPayload(payload) {
-      let ok = false;
       if (channel) {
-        try { channel.postMessage({ type: 'NEW_PHOTO', payload }); ok = true; } catch {}
+        try { channel.postMessage({ type: 'NEW_PHOTO', payload }); } catch {}
       }
       const raw = JSON.stringify(payload);
-      const chunkSize = 3500;
+      const chunkSize = 3200;
       const total = Math.ceil(raw.length / chunkSize);
-      if (total > 140) throw new Error('ছবি খুব বড়, অন্য ছবি দিন।');
+      if (total > 180) throw new Error('ছবির সাইজ বেশি, ছোট ছবি দিন।');
 
       const msgId = 'M-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
       for (let i = 0; i < total; i++) {
-        const res = await fetch(`${relayBase}/${encodeURIComponent(topic)}`, {
-          method: 'POST',
-          body: JSON.stringify({
-            type: 'PHOTO_CHUNK',
-            msgId,
-            idx: i,
-            total,
-            data: raw.slice(i * chunkSize, (i + 1) * chunkSize)
-          })
+        setStatus(`পাঠানো হচ্ছে... (${i + 1}/${total})`);
+        const body = JSON.stringify({
+          type: 'PHOTO_CHUNK',
+          msgId, idx: i, total,
+          data: raw.slice(i * chunkSize, (i + 1) * chunkSize)
         });
-        if (!res.ok) throw new Error('Relay server error');
+        const ok = await postChunkWithRetry(body);
+        if (!ok) throw new Error(`Relay chunk ${i + 1} failed`);
       }
-      return true || ok;
     }
 
     async function onFilePicked(file) {
@@ -160,15 +166,8 @@
       try {
         currentDataUrl = await compressToJpeg(file);
         setStatus('ছবি রেডি! "পাঠিয়ে দিন" চাপুন।');
-      } catch {
-        // Fallback: raw FileReader
-        const r = new FileReader();
-        currentDataUrl = await new Promise((res, rej) => {
-          r.onload = () => res(r.result);
-          r.onerror = rej;
-          r.readAsDataURL(file);
-        });
-        setStatus('ছবি রেডি (raw) — "পাঠিয়ে দিন" চাপুন।');
+      } catch (err) {
+        setStatus('Load failed: ' + (err.message || 'ফাইল পড়া যায়নি'), true);
       }
     }
 
@@ -177,34 +176,26 @@
 
     sendBtn.addEventListener('click', async () => {
       if (sending) return;
-      if (!currentDataUrl && currentFile) {
-        await onFilePicked(currentFile);
-      }
-      if (!currentDataUrl) {
-        return setStatus('আগে Camera বা Gallery থেকে ছবি সিলেক্ট করুন।', true);
-      }
+      const file = currentFile || camInput.files?.[0] || galInput.files?.[0];
+      if (!currentDataUrl && file) await onFilePicked(file);
+      if (!currentDataUrl) return setStatus('আগে ছবি সিলেক্ট করুন।', true);
 
       sending = true;
       sendBtn.disabled = true;
       sendBtn.textContent = 'পাঠানো হচ্ছে...';
-      setStatus('PC-তে পাঠানো হচ্ছে...');
-
       try {
         await sendPayload({
-          sessionId,
-          cin,
+          sessionId, cin,
           dataUrl: currentDataUrl,
           note: noteInput.value.trim() || `${cin} Doc`,
           createdAt: Date.now()
         });
         setStatus('✅ পাঠানো হয়েছে! PC-তে চেক করুন।');
         noteInput.value = '';
-        currentFile = null;
-        currentDataUrl = null;
-        camInput.value = '';
-        galInput.value = '';
+        currentFile = null; currentDataUrl = null;
+        camInput.value = ''; galInput.value = '';
       } catch (err) {
-        setStatus('❌ পাঠানো যায়নি: ' + (err.message || 'নেট চেক করুন'), true);
+        setStatus('❌ Load failed: ' + (err.message || 'নেট চেক করুন'), true);
       } finally {
         sending = false;
         sendBtn.disabled = false;

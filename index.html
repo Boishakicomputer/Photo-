@@ -74,7 +74,7 @@
                 </button>
                 <div class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 flex items-center gap-1.5 text-xs">
                     <span id="conn-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                    <span id="connection-text" class="text-slate-300">Ready v8</span>
+                    <span id="connection-text" class="text-slate-300">Ready v9</span>
                 </div>
                 <button id="btn-open-credits" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs cursor-pointer">Credits</button>
                 <button id="download-main-btn" disabled class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-semibold text-xs flex items-center gap-1.5 cursor-pointer">
@@ -256,7 +256,7 @@
                 <p class="text-xs text-slate-400">CIN: <span id="customer-cin-label" class="text-indigo-400 font-mono font-bold"></span> • Session: <span id="customer-session-label" class="text-emerald-400 font-mono"></span></p>
                 <div id="mobile-conn-status" class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-medium">
                     <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                    <span>Ready v8</span>
+                    <span>Ready v9</span>
                 </div>
             </div>
 
@@ -279,6 +279,7 @@
                     <p id="customer-file-meta" class="mt-1.5 text-[11px] text-slate-300 truncate"></p>
                     <button id="customer-clear-img" type="button" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-slate-900/90 text-white text-xs flex items-center justify-center cursor-pointer">✕</button>
                 </div>
+                <p id="customer-debug-log" class="text-[11px] text-slate-400 font-mono bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5">Status: Waiting for photo</p>
                 <input id="customer-note-input" type="text" placeholder="নাম বা নোট লিখুন (ঐচ্ছিক)" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white placeholder-slate-400 outline-none focus:border-emerald-500">
                 <button id="customer-send-btn" type="button" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-emerald-500/20">
                     <span id="customer-send-label">Send Photo Now (পাঠিয়ে দিন)</span>
@@ -388,7 +389,7 @@
         const peerServerId = `boishaki-qr-studio-${sessionId}`;
         const relayTopic = `boishaki-qr-${sessionId.toLowerCase()}`;
         const relayBase = 'https://ntfy.sh';
-        const APP_VERSION = 'v8';
+        const APP_VERSION = 'v9';
 
         const peerIceConfig = {
             config: {
@@ -441,30 +442,6 @@
             });
         }
 
-        function shrinkDataUrlForTransfer(dataUrl, maxSide = 960, quality = 0.72) {
-            return new Promise((resolve) => {
-                const img = new Image();
-                const timer = setTimeout(() => resolve(dataUrl), 2500);
-                img.onload = () => {
-                    clearTimeout(timer);
-                    try {
-                        let w = img.width, h = img.height;
-                        if (w > maxSide || h > maxSide) {
-                            const s = Math.min(maxSide / w, maxSide / h);
-                            w = Math.max(1, Math.round(w * s));
-                            h = Math.max(1, Math.round(h * s));
-                        }
-                        const c = document.createElement('canvas');
-                        c.width = w; c.height = h;
-                        c.getContext('2d').drawImage(img, 0, 0, w, h);
-                        resolve(c.toDataURL('image/jpeg', quality));
-                    } catch { resolve(dataUrl); }
-                };
-                img.onerror = () => { clearTimeout(timer); resolve(dataUrl); };
-                img.src = dataUrl;
-            });
-        }
-
         function cleanDocumentDataUrl(dataUrl, deskewDeg = 0) {
             return new Promise((resolve) => {
                 const img = new Image();
@@ -506,10 +483,10 @@
             const raw = JSON.stringify(payload);
             const chunkSize = 3500;
             const total = Math.ceil(raw.length / chunkSize);
-            if (total > 120) return false;
+            if (total > 80) return false;
             const msgId = 'M-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
             const controller = new AbortController();
-            const timeout = setTimeout(() => controller.abort(), 12000);
+            const timeout = setTimeout(() => controller.abort(), 8000);
             try {
                 for (let idx = 0; idx < total; idx++) {
                     const body = JSON.stringify({
@@ -548,6 +525,7 @@
             const galInput = document.getElementById('customer-gallery-input');
             const previewImg = document.getElementById('customer-preview-img');
             const fileMeta = document.getElementById('customer-file-meta');
+            const debugLog = document.getElementById('customer-debug-log');
             const imgWrap = document.getElementById('customer-img-wrap');
             const successBox = document.getElementById('customer-success-box');
             const statusBadge = document.getElementById('mobile-conn-status');
@@ -556,6 +534,10 @@
 
             document.getElementById('btn-mobile-camera').addEventListener('click', () => camInput.click());
             document.getElementById('btn-mobile-gallery').addEventListener('click', () => galInput.click());
+
+            function setDebug(text) {
+                debugLog.textContent = `Status: ${text}`;
+            }
 
             function setMobileStatus(text, tone = 'emerald') {
                 const map = {
@@ -578,7 +560,7 @@
                     if (isSandboxPreview || typeof Peer === 'undefined') return resolve(false);
                     let settled = false;
                     const done = (ok) => { if (!settled) { settled = true; clearTimeout(timer); resolve(ok); } };
-                    const timer = setTimeout(() => done(false), 2200);
+                    const timer = setTimeout(() => done(false), 2000);
                     try {
                         if (!senderPeer || senderPeer.destroyed) senderPeer = new Peer(undefined, peerIceConfig);
                         const go = () => {
@@ -586,7 +568,7 @@
                                 const conn = senderPeer.connect(peerServerId, { reliable: true });
                                 conn.on('open', () => {
                                     conn.send({ type: 'NEW_PHOTO', payload });
-                                    setTimeout(() => done(true), 250);
+                                    setTimeout(() => done(true), 200);
                                 });
                                 conn.on('error', () => done(false));
                             } catch { done(false); }
@@ -611,16 +593,19 @@
                 activeObjectUrl = URL.createObjectURL(file);
                 previewImg.src = activeObjectUrl;
                 const kb = Math.round((file.size || 0) / 1024);
-                fileMeta.textContent = `${file.name || 'photo'} (${kb} KB)`;
+                fileMeta.textContent = `${file.name || 'photo'} • ${file.type || 'unknown'} • ${kb} KB`;
                 imgWrap.classList.remove('hidden');
                 setSendState(false, 'Send Photo Now (পাঠিয়ে দিন)');
-                showToast('ছবি সিলেক্ট হয়েছে! Send বাটনে চাপ দিন।', 'success');
+                setDebug(`Selected ${kb} KB, reading...`);
 
                 try {
-                    const rawUrl = await readFileInstant(file);
-                    pendingDataUrl = await shrinkDataUrlForTransfer(rawUrl, 960, 0.72);
-                } catch {
+                    pendingDataUrl = await readFileInstant(file);
+                    setDebug(`Ready (${Math.round(pendingDataUrl.length / 1024)} KB)`);
+                    showToast('ছবি সিলেক্ট হয়েছে! Send বাটনে চাপ দিন।', 'success');
+                } catch (err) {
                     pendingDataUrl = null;
+                    setDebug(`Read error: ${err?.message || 'failed'}`);
+                    showToast('ছবি পড়া যায়নি।', 'error');
                 }
             }
 
@@ -638,6 +623,7 @@
                 previewImg.src = ''; fileMeta.textContent = ''; imgWrap.classList.add('hidden');
                 camInput.value = ''; galInput.value = '';
                 setSendState(false, 'Send Photo Now (পাঠিয়ে দিন)');
+                setDebug('Waiting for photo');
             });
 
             sendBtn.addEventListener('click', async () => {
@@ -645,18 +631,20 @@
                 const fileToSend = pendingFile || camInput.files?.[0] || galInput.files?.[0];
                 if (!pendingDataUrl && fileToSend) {
                     try {
-                        const rawUrl = await readFileInstant(fileToSend);
-                        pendingDataUrl = await shrinkDataUrlForTransfer(rawUrl, 960, 0.72);
+                        pendingDataUrl = await readFileInstant(fileToSend);
                     } catch {
+                        setDebug('File read failed on send');
                         return showToast('ছবি পড়া যায়নি, আবার সিলেক্ট করুন।', 'error');
                     }
                 }
                 if (!pendingDataUrl) {
+                    setDebug('No file selected');
                     return showToast('আগে ছবি সিলেক্ট করুন।', 'info');
                 }
 
                 setSendState(true, 'Sending...');
                 setMobileStatus('পাঠানো হচ্ছে...', 'amber');
+                setDebug('Sending via channel/peer/relay...');
 
                 let sent = false;
                 try {
@@ -685,6 +673,7 @@
 
                 if (!sent && !isSandboxPreview) {
                     setMobileStatus('পাঠানো যায়নি! নেট চেক করুন', 'rose');
+                    setDebug('Send failed (check network / size)');
                     return showToast('পাঠানো যায়নি, আবার চেষ্টা করুন।', 'error');
                 }
 
@@ -695,6 +684,7 @@
                 camInput.value = ''; galInput.value = '';
                 successBox.classList.remove('hidden'); successBox.classList.add('flex');
                 setMobileStatus('PC-তে পাঠানো হয়েছে ✓', 'emerald');
+                setDebug('Sent successfully');
                 showToast('ছবি পাঠানো হয়েছে!', 'success');
             });
         } else {

@@ -74,7 +74,7 @@
                 </button>
                 <div class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 flex items-center gap-1.5 text-xs">
                     <span id="conn-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                    <span id="connection-text" class="text-slate-300">Ready v10</span>
+                    <span id="connection-text" class="text-slate-300">Ready v11</span>
                 </div>
                 <button id="btn-open-credits" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs cursor-pointer">Credits</button>
                 <button id="download-main-btn" disabled class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-semibold text-xs flex items-center gap-1.5 cursor-pointer">
@@ -245,54 +245,6 @@
         </main>
     </div>
 
-    <!-- CUSTOMER MOBILE UPLOAD VIEW -->
-    <div id="customer-upload-view" class="hidden min-h-screen flex flex-col items-center justify-center p-4 bg-slate-950">
-        <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col gap-4 shadow-2xl">
-            <div class="text-center">
-                <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-2">
-                    <i data-lucide="camera" class="w-6 h-6"></i>
-                </div>
-                <h2 class="text-lg font-bold">ডকুমেন্ট / ছবি পাঠান</h2>
-                <p class="text-xs text-slate-400">CIN: <span id="customer-cin-label" class="text-indigo-400 font-mono font-bold"></span> • Session: <span id="customer-session-label" class="text-emerald-400 font-mono"></span></p>
-                <div id="mobile-conn-status" class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-medium">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                    <span>Ready v10</span>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-                <div class="relative py-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs flex flex-col items-center gap-1.5 overflow-hidden">
-                    <i data-lucide="camera" class="w-5 h-5 pointer-events-none"></i>
-                    <span class="pointer-events-none">Camera</span>
-                    <input id="customer-camera-input" type="file" accept="image/*" capture="environment" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
-                </div>
-                <div class="relative py-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-semibold text-xs flex flex-col items-center gap-1.5 overflow-hidden">
-                    <i data-lucide="image" class="w-5 h-5 pointer-events-none"></i>
-                    <span class="pointer-events-none">Gallery</span>
-                    <input id="customer-gallery-input" type="file" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
-                </div>
-            </div>
-
-            <div id="customer-preview-box" class="flex flex-col gap-3">
-                <div id="customer-img-wrap" class="hidden relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950 p-2">
-                    <img id="customer-preview-img" src="" alt="Preview" class="w-full max-h-64 object-contain rounded-lg">
-                    <p id="customer-file-meta" class="mt-1.5 text-[11px] text-slate-300 truncate"></p>
-                    <button id="customer-clear-img" type="button" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-slate-900/90 text-white text-xs flex items-center justify-center cursor-pointer">✕</button>
-                </div>
-                <p id="customer-debug-log" class="text-[11px] text-slate-400 font-mono bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5">Status: Waiting for photo</p>
-                <input id="customer-note-input" type="text" placeholder="নাম বা নোট লিখুন (ঐচ্ছিক)" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white placeholder-slate-400 outline-none focus:border-emerald-500">
-                <button id="customer-send-btn" type="button" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-emerald-500/20">
-                    <span id="customer-send-label">Send Photo Now (পাঠিয়ে দিন)</span>
-                </button>
-            </div>
-
-            <div id="customer-success-box" class="hidden flex-col items-center gap-2 py-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs text-center">
-                <i data-lucide="check-circle-2" class="w-7 h-7"></i>
-                <p class="font-semibold">ছবি পাঠানো হয়েছে! PC-তে চেক করুন।</p>
-            </div>
-        </div>
-    </div>
-
     <!-- QR MODAL -->
     <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-2xl p-5 flex flex-col gap-4 shadow-2xl">
@@ -308,7 +260,7 @@
             </div>
             <p id="qr-modal-status" class="text-center text-xs text-emerald-400">Waiting for customer photos...</p>
             <div class="flex gap-2">
-                <input id="custom-qr-base-url" type="url" placeholder="https://username.github.io/repo/" class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white outline-none">
+                <input id="custom-qr-base-url" type="url" value="https://boishakicomputer.github.io/Photo-/" placeholder="https://boishakicomputer.github.io/Photo-/" class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white outline-none">
                 <button id="btn-apply-qr-url" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold cursor-pointer">Apply</button>
             </div>
             <div class="grid grid-cols-2 gap-2">
@@ -373,7 +325,7 @@
             </div>
             <div class="text-xs text-slate-300 space-y-2">
                 <p><strong class="text-emerald-400">Studio:</strong> Photo Studio & QR Receiver</p>
-                <p><strong class="text-indigo-300">Transport:</strong> Direct FileReader + PeerJS + Relay</p>
+                <p><strong class="text-indigo-300">Upload Page:</strong> upload.html</p>
                 <p><strong class="text-sky-300">QR:</strong> QRServer API</p>
             </div>
         </div>
@@ -382,14 +334,14 @@
     <script>
         lucide.createIcons();
 
+        const DEFAULT_BASE_URL = 'https://boishakicomputer.github.io/Photo-/';
         const urlParams = new URLSearchParams(window.location.search);
-        const isUploadMode = urlParams.get('mode') === 'upload';
         const sessionId = urlParams.get('session') || ('ST-' + Math.random().toString(36).substring(2, 8).toUpperCase());
         let activeCin = urlParams.get('cin') || ('CIN-' + Math.floor(1000 + Math.random() * 9000));
         const peerServerId = `boishaki-qr-studio-${sessionId}`;
         const relayTopic = `boishaki-qr-${sessionId.toLowerCase()}`;
         const relayBase = 'https://ntfy.sh';
-        const APP_VERSION = 'v10';
+        const APP_VERSION = 'v11';
 
         const peerIceConfig = {
             config: {
@@ -479,535 +431,334 @@
             });
         }
 
-        async function sendRelayChunks(payload) {
-            const raw = JSON.stringify(payload);
-            const chunkSize = 3500;
-            const total = Math.ceil(raw.length / chunkSize);
-            if (total > 80) return false;
-            const msgId = 'M-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
-            const controller = new AbortController();
-            const timeout = setTimeout(() => controller.abort(), 8000);
+        const canvas = document.getElementById('studio-canvas');
+        const ctx = canvas.getContext('2d');
+        const emptyState = document.getElementById('canvas-empty-state');
+        const previewWrapper = document.getElementById('canvas-preview-wrapper');
+        const downloadBtn = document.getElementById('download-main-btn');
+        const trayGrid = document.getElementById('image-tray-grid');
+
+        function updateCinLabels() {
+            document.getElementById('header-cin-label').textContent = activeCin;
+            document.getElementById('tray-cin-badge').textContent = activeCin;
+            document.getElementById('qr-cin-label').textContent = activeCin;
+        }
+
+        function copyText(text, msg) {
+            navigator.clipboard?.writeText(text).catch(() => {});
+            showToast(msg, 'success');
+        }
+
+        document.getElementById('btn-copy-cin').addEventListener('click', () => copyText(activeCin, `${activeCin} কপি হয়েছে!`));
+        document.getElementById('btn-new-cin').addEventListener('click', () => {
+            activeCin = 'CIN-' + Math.floor(1000 + Math.random() * 9000);
+            updateCinLabels(); refreshQrCodeDisplay();
+            showToast(`নতুন CIN: ${activeCin}`, 'success');
+        });
+        document.getElementById('cin-search-input').addEventListener('input', (e) => { cinFilterQuery = e.target.value.trim().toLowerCase(); renderTray(); });
+        document.getElementById('btn-cin-clear-search').addEventListener('click', () => { cinFilterQuery = ''; document.getElementById('cin-search-input').value = ''; renderTray(); });
+
+        function getUploadUrl() {
+            const rawInput = document.getElementById('custom-qr-base-url').value.trim() || DEFAULT_BASE_URL;
+            let uploadEndpoint;
             try {
-                for (let idx = 0; idx < total; idx++) {
-                    const body = JSON.stringify({
-                        type: 'PHOTO_CHUNK',
-                        msgId, idx, total,
-                        data: raw.slice(idx * chunkSize, (idx + 1) * chunkSize)
-                    });
-                    const res = await fetch(`${relayBase}/${encodeURIComponent(relayTopic)}`, {
-                        method: 'POST',
-                        body,
-                        signal: controller.signal
-                    });
-                    if (!res.ok) return false;
+                if (/upload\.html(\?|$)/i.test(rawInput)) {
+                    uploadEndpoint = rawInput.split('?')[0];
+                } else {
+                    const normalizedBase = rawInput.endsWith('/') ? rawInput : rawInput + '/';
+                    uploadEndpoint = new URL('upload.html', normalizedBase).toString();
                 }
-                return true;
             } catch {
-                return false;
-            } finally {
-                clearTimeout(timeout);
+                uploadEndpoint = `${DEFAULT_BASE_URL}upload.html`;
             }
+            return `${uploadEndpoint}?session=${encodeURIComponent(sessionId)}&cin=${encodeURIComponent(activeCin)}&v=${APP_VERSION}`;
         }
 
-        if (isUploadMode) {
-            document.getElementById('studio-view').classList.add('hidden');
-            document.getElementById('customer-upload-view').classList.remove('hidden');
-            document.getElementById('customer-session-label').textContent = sessionId;
-            document.getElementById('customer-cin-label').textContent = activeCin;
+        function refreshQrCodeDisplay() {
+            updateCinLabels();
+            const uploadUrl = getUploadUrl();
+            document.getElementById('qr-session-id-label').textContent = sessionId;
+            document.getElementById('qr-code-image').src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(uploadUrl)}`;
+            document.getElementById('simulate-scan-link').href = uploadUrl;
+        }
 
-            let pendingDataUrl = null;
-            let pendingFile = null;
-            let activeObjectUrl = null;
-            let senderPeer = null;
-            let isSending = false;
+        const qrModal = document.getElementById('qr-modal');
+        document.getElementById('btn-open-qr-modal').addEventListener('click', () => { refreshQrCodeDisplay(); qrModal.classList.remove('hidden'); });
+        document.getElementById('btn-apply-qr-url').addEventListener('click', () => { refreshQrCodeDisplay(); showToast('QR URL আপডেট হয়েছে!', 'success'); });
+        document.getElementById('btn-close-qr-modal').addEventListener('click', () => qrModal.classList.add('hidden'));
+        document.getElementById('btn-print-qr').addEventListener('click', () => window.print());
+        document.getElementById('btn-copy-qr-link').addEventListener('click', () => copyText(getUploadUrl(), 'QR লিংক কপি হয়েছে!'));
 
-            const camInput = document.getElementById('customer-camera-input');
-            const galInput = document.getElementById('customer-gallery-input');
-            const previewImg = document.getElementById('customer-preview-img');
-            const fileMeta = document.getElementById('customer-file-meta');
-            const debugLog = document.getElementById('customer-debug-log');
-            const imgWrap = document.getElementById('customer-img-wrap');
-            const successBox = document.getElementById('customer-success-box');
-            const statusBadge = document.getElementById('mobile-conn-status');
-            const sendBtn = document.getElementById('customer-send-btn');
-            const sendLabel = document.getElementById('customer-send-label');
+        const creditsModal = document.getElementById('credits-modal');
+        document.getElementById('btn-open-credits').addEventListener('click', () => creditsModal.classList.remove('hidden'));
+        document.getElementById('btn-close-credits').addEventListener('click', () => creditsModal.classList.add('hidden'));
 
-            function setDebug(text) {
-                debugLog.textContent = `Status: ${text}`;
-            }
-
-            function setMobileStatus(text, tone = 'emerald') {
-                const map = {
-                    amber: 'bg-amber-500/15 border-amber-500/40 text-amber-300',
-                    emerald: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300',
-                    rose: 'bg-rose-500/15 border-rose-500/40 text-rose-300'
-                };
-                statusBadge.className = `mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-medium ${map[tone]}`;
-                statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-current"></span><span>${text}</span>`;
-            }
-
-            function setSendState(busy, text) {
-                isSending = busy;
-                sendBtn.disabled = busy;
-                sendLabel.textContent = text;
-            }
-
-            function tryPeerSend(payload) {
-                return new Promise((resolve) => {
-                    if (isSandboxPreview || typeof Peer === 'undefined') return resolve(false);
-                    let settled = false;
-                    const done = (ok) => { if (!settled) { settled = true; clearTimeout(timer); resolve(ok); } };
-                    const timer = setTimeout(() => done(false), 2000);
-                    try {
-                        if (!senderPeer || senderPeer.destroyed) senderPeer = new Peer(undefined, peerIceConfig);
-                        const go = () => {
-                            try {
-                                const conn = senderPeer.connect(peerServerId, { reliable: true });
-                                conn.on('open', () => {
-                                    conn.send({ type: 'NEW_PHOTO', payload });
-                                    setTimeout(() => done(true), 200);
-                                });
-                                conn.on('error', () => done(false));
-                            } catch { done(false); }
-                        };
-                        if (senderPeer.open) go();
-                        else {
-                            senderPeer.once('open', go);
-                            senderPeer.once('error', () => done(false));
-                        }
-                    } catch { done(false); }
-                });
-            }
-
-            async function handleCustomerFile(file) {
-                if (!file) return;
-                pendingFile = file;
-                pendingDataUrl = null;
-                successBox.classList.add('hidden');
-                successBox.classList.remove('flex');
-
-                if (activeObjectUrl) URL.revokeObjectURL(activeObjectUrl);
-                activeObjectUrl = URL.createObjectURL(file);
-                previewImg.src = activeObjectUrl;
-                const kb = Math.round((file.size || 0) / 1024);
-                fileMeta.textContent = `${file.name || 'photo'} • ${file.type || 'unknown'} • ${kb} KB`;
-                imgWrap.classList.remove('hidden');
-                setSendState(false, 'Send Photo Now (পাঠিয়ে দিন)');
-                setDebug(`Selected ${kb} KB, reading...`);
-
-                try {
-                    pendingDataUrl = await readFileInstant(file);
-                    setDebug(`Ready (${Math.round(pendingDataUrl.length / 1024)} KB)`);
-                    showToast('ছবি সিলেক্ট হয়েছে! Send বাটনে চাপ দিন।', 'success');
-                } catch (err) {
-                    pendingDataUrl = null;
-                    setDebug(`Read error: ${err?.message || 'failed'}`);
-                    showToast('ছবি পড়া যায়নি।', 'error');
-                }
-            }
-
-            function bindFileInput(input) {
-                const onPick = (e) => {
-                    const f = e.target.files?.[0];
-                    if (f) handleCustomerFile(f);
-                };
-                input.addEventListener('change', onPick);
-                input.addEventListener('input', onPick);
-            }
-            bindFileInput(camInput);
-            bindFileInput(galInput);
-
-            document.getElementById('customer-clear-img').addEventListener('click', () => {
-                pendingDataUrl = null; pendingFile = null;
-                if (activeObjectUrl) { URL.revokeObjectURL(activeObjectUrl); activeObjectUrl = null; }
-                previewImg.src = ''; fileMeta.textContent = ''; imgWrap.classList.add('hidden');
-                camInput.value = ''; galInput.value = '';
-                setSendState(false, 'Send Photo Now (পাঠিয়ে দিন)');
-                setDebug('Waiting for photo');
+        function renderTray() {
+            const uploadTile = document.getElementById('tray-upload-tile');
+            trayGrid.innerHTML = '';
+            trayGrid.appendChild(uploadTile);
+            trayImages.filter(i => !cinFilterQuery || (i.cin || '').toLowerCase().includes(cinFilterQuery) || (i.note || '').toLowerCase().includes(cinFilterQuery)).forEach((item) => {
+                const div = document.createElement('button');
+                const isSelected = !isJointMode && item.id === selectedImageId;
+                div.className = `relative aspect-square rounded-xl overflow-hidden border-2 cursor-pointer ${isSelected ? 'border-emerald-400 ring-2 ring-emerald-400/30' : 'border-slate-700 hover:border-slate-500'}`;
+                div.innerHTML = `<img src="${item.dataUrl}" class="w-full h-full object-cover"><span class="absolute bottom-1 left-1 right-1 px-1 py-0.5 rounded bg-slate-950/85 text-indigo-300 text-[8px] font-mono truncate">${item.cin || activeCin}</span>`;
+                div.addEventListener('click', () => { isJointMode = false; document.getElementById('joint-mode-badge').classList.add('hidden'); selectedImageId = item.id; renderTray(); renderCanvas(); });
+                trayGrid.appendChild(div);
             });
+        }
 
-            sendBtn.addEventListener('click', async () => {
-                if (isSending) return;
-                const fileToSend = pendingFile || camInput.files?.[0] || galInput.files?.[0];
-                if (!pendingDataUrl && fileToSend) {
-                    try {
-                        pendingDataUrl = await readFileInstant(fileToSend);
-                    } catch {
-                        setDebug('File read failed on send');
-                        return showToast('ছবি পড়া যায়নি, আবার সিলেক্ট করুন।', 'error');
-                    }
-                }
-                if (!pendingDataUrl) {
-                    setDebug('No file selected');
-                    return showToast('আগে ছবি সিলেক্ট করুন।', 'info');
-                }
-
-                setSendState(true, 'Sending...');
-                setMobileStatus('পাঠানো হচ্ছে...', 'amber');
-                setDebug('Sending via channel/peer/relay...');
-
-                let sent = false;
-                try {
-                    const payload = {
-                        sessionId,
-                        cin: activeCin,
-                        dataUrl: pendingDataUrl,
-                        note: document.getElementById('customer-note-input').value.trim() || `${activeCin} Doc`,
-                        createdAt: Date.now()
-                    };
-
-                    if (localChannel) {
-                        try { localChannel.postMessage({ type: 'NEW_PHOTO', payload }); sent = true; } catch {}
-                    }
-
-                    const peerSent = await tryPeerSend(payload);
-                    if (peerSent) sent = true;
-
-                    if (!isSandboxPreview) {
-                        const relaySent = await sendRelayChunks(payload);
-                        if (relaySent) sent = true;
-                    }
-                } finally {
-                    setSendState(false, 'Send Photo Now (পাঠিয়ে দিন)');
-                }
-
-                if (!sent && !isSandboxPreview) {
-                    setMobileStatus('পাঠানো যায়নি! নেট চেক করুন', 'rose');
-                    setDebug('Send failed (check network / size)');
-                    return showToast('পাঠানো যায়নি, আবার চেষ্টা করুন।', 'error');
-                }
-
-                imgWrap.classList.add('hidden'); previewImg.src = ''; fileMeta.textContent = '';
-                if (activeObjectUrl) { URL.revokeObjectURL(activeObjectUrl); activeObjectUrl = null; }
-                document.getElementById('customer-note-input').value = '';
-                pendingDataUrl = null; pendingFile = null;
-                camInput.value = ''; galInput.value = '';
-                successBox.classList.remove('hidden'); successBox.classList.add('flex');
-                setMobileStatus('PC-তে পাঠানো হয়েছে ✓', 'emerald');
-                setDebug('Sent successfully');
-                showToast('ছবি পাঠানো হয়েছে!', 'success');
-            });
-        } else {
-            const canvas = document.getElementById('studio-canvas');
-            const ctx = canvas.getContext('2d');
-            const emptyState = document.getElementById('canvas-empty-state');
-            const previewWrapper = document.getElementById('canvas-preview-wrapper');
-            const downloadBtn = document.getElementById('download-main-btn');
-            const trayGrid = document.getElementById('image-tray-grid');
-
-            function updateCinLabels() {
-                document.getElementById('header-cin-label').textContent = activeCin;
-                document.getElementById('tray-cin-badge').textContent = activeCin;
-                document.getElementById('qr-cin-label').textContent = activeCin;
+        async function addImageToTray(item, autoSelect = true) {
+            if (trayImages.some(img => img.id === item.id)) return;
+            originalImageBackup[item.id] = item.dataUrl;
+            let finalUrl = item.dataUrl;
+            if (document.getElementById('auto-clean-incoming')?.checked && item.fromQR) {
+                finalUrl = await cleanDocumentDataUrl(item.dataUrl, straightenAngle);
             }
+            trayImages.unshift({ cin: item.cin || activeCin, ...item, dataUrl: finalUrl });
+            if (autoSelect) { isJointMode = false; selectedImageId = item.id; }
+            renderTray(); renderCanvas();
+        }
 
-            function copyText(text, msg) {
-                navigator.clipboard?.writeText(text).catch(() => {});
-                showToast(msg, 'success');
+        function renderCanvas() {
+            if (isJointMode && jointSelection.length === 2) return renderJointCanvas();
+            const current = trayImages.find(i => i.id === selectedImageId);
+            if (!current) {
+                emptyState.classList.remove('hidden'); previewWrapper.classList.add('hidden'); downloadBtn.disabled = true;
+                document.getElementById('canvas-image-info').textContent = 'No image selected';
+                return;
             }
+            emptyState.classList.add('hidden'); previewWrapper.classList.remove('hidden'); downloadBtn.disabled = false;
+            document.getElementById('canvas-image-info').textContent = `${current.cin || activeCin} • ${current.note || 'Ready'}`;
+            const img = new Image();
+            img.onload = () => {
+                const isRotated90 = rotation % 180 !== 0;
+                const scale = isUpscaled ? 1.5 : 1;
+                const w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+                canvas.width = isRotated90 ? h : w; canvas.height = isRotated90 ? w : h;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                if (activeBgColor) { ctx.fillStyle = activeBgColor; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+                ctx.save();
+                ctx.translate(canvas.width / 2, canvas.height / 2);
+                ctx.rotate(((rotation + straightenAngle) * Math.PI) / 180);
+                ctx.filter = `brightness(${filters.brightness}%) contrast(${filters.contrast}%) saturate(${filters.saturate}%) blur(${filters.blur}px) grayscale(${filters.grayscale}%) hue-rotate(${filters.hue}deg)`;
+                ctx.drawImage(img, -w / 2, -h / 2, w, h);
+                ctx.restore();
+                if (hasBorder2px) { ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4; ctx.strokeRect(2, 2, canvas.width - 4, canvas.height - 4); }
+            };
+            img.src = current.dataUrl;
+        }
 
-            document.getElementById('btn-copy-cin').addEventListener('click', () => copyText(activeCin, `${activeCin} কপি হয়েছে!`));
-            document.getElementById('btn-new-cin').addEventListener('click', () => {
-                activeCin = 'CIN-' + Math.floor(1000 + Math.random() * 9000);
-                updateCinLabels(); refreshQrCodeDisplay();
-                showToast(`নতুন CIN: ${activeCin}`, 'success');
-            });
-            document.getElementById('cin-search-input').addEventListener('input', (e) => { cinFilterQuery = e.target.value.trim().toLowerCase(); renderTray(); });
-            document.getElementById('btn-cin-clear-search').addEventListener('click', () => { cinFilterQuery = ''; document.getElementById('cin-search-input').value = ''; renderTray(); });
+        function renderJointCanvas() {
+            const i1 = trayImages.find(i => i.id === jointSelection[0]), i2 = trayImages.find(i => i.id === jointSelection[1]);
+            if (!i1 || !i2) return;
+            emptyState.classList.add('hidden'); previewWrapper.classList.remove('hidden');
+            document.getElementById('joint-mode-badge').classList.remove('hidden'); downloadBtn.disabled = false;
+            const img1 = new Image(), img2 = new Image(); let loaded = 0;
+            const draw = () => {
+                if (++loaded < 2) return;
+                const slotW = 450, slotH = 560, gap = 16;
+                canvas.width = slotW * 2 + gap * 3; canvas.height = slotH + gap * 2;
+                ctx.fillStyle = activeBgColor || '#FFFFFF'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img1, gap, gap, slotW, slotH); ctx.drawImage(img2, slotW + gap * 2, gap, slotW, slotH);
+            };
+            img1.onload = draw; img2.onload = draw; img1.src = i1.dataUrl; img2.src = i2.dataUrl;
+        }
 
-            function getUploadUrl() {
-                const customBase = document.getElementById('custom-qr-base-url').value.trim();
-                const base = customBase || window.location.href.split('?')[0];
-                const sep = base.includes('?') ? '&' : '?';
-                return `${base}${sep}mode=upload&session=${encodeURIComponent(sessionId)}&cin=${encodeURIComponent(activeCin)}&v=${APP_VERSION}`;
+        const fileInput = document.getElementById('direct-file-input');
+        document.getElementById('btn-upload-center').addEventListener('click', () => fileInput.click());
+        document.getElementById('tray-upload-tile').addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', async (e) => {
+            for (const file of e.target.files) {
+                if (!file.type.startsWith('image/')) continue;
+                const dataUrl = await readFileInstant(file);
+                addImageToTray({ id: 'LOCAL-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), dataUrl, note: file.name, cin: activeCin, fromQR: false }, true);
             }
+        });
 
-            function refreshQrCodeDisplay() {
-                updateCinLabels();
-                const uploadUrl = getUploadUrl();
-                document.getElementById('qr-session-id-label').textContent = sessionId;
-                document.getElementById('qr-code-image').src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(uploadUrl)}`;
-                document.getElementById('simulate-scan-link').href = uploadUrl;
-            }
+        document.getElementById('btn-clean-doc').addEventListener('click', async () => {
+            const current = trayImages.find(i => i.id === selectedImageId);
+            if (!current) return showToast('আগে ছবি সিলেক্ট করুন।', 'error');
+            current.dataUrl = await cleanDocumentDataUrl(current.dataUrl, straightenAngle);
+            renderTray(); renderCanvas();
+            showToast('ডকুমেন্ট ক্লিন ও শার্প করা হয়েছে!', 'success');
+        });
 
-            const qrModal = document.getElementById('qr-modal');
-            document.getElementById('btn-open-qr-modal').addEventListener('click', () => { refreshQrCodeDisplay(); qrModal.classList.remove('hidden'); });
-            document.getElementById('btn-apply-qr-url').addEventListener('click', () => { refreshQrCodeDisplay(); showToast('QR URL আপডেট হয়েছে!', 'success'); });
-            document.getElementById('btn-close-qr-modal').addEventListener('click', () => qrModal.classList.add('hidden'));
-            document.getElementById('btn-print-qr').addEventListener('click', () => window.print());
-            document.getElementById('btn-copy-qr-link').addEventListener('click', () => copyText(getUploadUrl(), 'QR লিংক কপি হয়েছে!'));
+        document.getElementById('btn-restore-original').addEventListener('click', () => {
+            const current = trayImages.find(i => i.id === selectedImageId);
+            if (!current || !originalImageBackup[current.id]) return;
+            current.dataUrl = originalImageBackup[current.id];
+            straightenAngle = 0; rotation = 0;
+            document.getElementById('straighten-slider').value = 0;
+            document.getElementById('val-straighten').textContent = '0°';
+            document.getElementById('rotate-degree-label').textContent = '0°';
+            renderTray(); renderCanvas();
+        });
 
-            const creditsModal = document.getElementById('credits-modal');
-            document.getElementById('btn-open-credits').addEventListener('click', () => creditsModal.classList.remove('hidden'));
-            document.getElementById('btn-close-credits').addEventListener('click', () => creditsModal.classList.add('hidden'));
-
-            function renderTray() {
-                const uploadTile = document.getElementById('tray-upload-tile');
-                trayGrid.innerHTML = '';
-                trayGrid.appendChild(uploadTile);
-                trayImages.filter(i => !cinFilterQuery || (i.cin || '').toLowerCase().includes(cinFilterQuery) || (i.note || '').toLowerCase().includes(cinFilterQuery)).forEach((item) => {
-                    const div = document.createElement('button');
-                    const isSelected = !isJointMode && item.id === selectedImageId;
-                    div.className = `relative aspect-square rounded-xl overflow-hidden border-2 cursor-pointer ${isSelected ? 'border-emerald-400 ring-2 ring-emerald-400/30' : 'border-slate-700 hover:border-slate-500'}`;
-                    div.innerHTML = `<img src="${item.dataUrl}" class="w-full h-full object-cover"><span class="absolute bottom-1 left-1 right-1 px-1 py-0.5 rounded bg-slate-950/85 text-indigo-300 text-[8px] font-mono truncate">${item.cin || activeCin}</span>`;
-                    div.addEventListener('click', () => { isJointMode = false; document.getElementById('joint-mode-badge').classList.add('hidden'); selectedImageId = item.id; renderTray(); renderCanvas(); });
-                    trayGrid.appendChild(div);
-                });
-            }
-
-            async function addImageToTray(item, autoSelect = true) {
-                if (trayImages.some(img => img.id === item.id)) return;
-                originalImageBackup[item.id] = item.dataUrl;
-                let finalUrl = item.dataUrl;
-                if (document.getElementById('auto-clean-incoming')?.checked && item.fromQR) {
-                    finalUrl = await cleanDocumentDataUrl(item.dataUrl, straightenAngle);
-                }
-                trayImages.unshift({ cin: item.cin || activeCin, ...item, dataUrl: finalUrl });
-                if (autoSelect) { isJointMode = false; selectedImageId = item.id; }
+        document.getElementById('btn-enhance').addEventListener('click', () => { filters.contrast = 122; filters.brightness = 106; filters.saturate = 112; renderCanvas(); showToast('Enhance applied!', 'success'); });
+        document.getElementById('btn-upscale').addEventListener('click', () => { isUpscaled = !isUpscaled; document.getElementById('upscale-badge').classList.toggle('hidden', !isUpscaled); renderCanvas(); });
+        document.getElementById('btn-clear-tray').addEventListener('click', () => { trayImages = []; selectedImageId = null; isJointMode = false; renderTray(); renderCanvas(); });
+        document.querySelectorAll('.color-swatch').forEach(b => b.addEventListener('click', () => { activeBgColor = b.dataset.color; renderCanvas(); }));
+        document.getElementById('custom-bg-color').addEventListener('input', (e) => { activeBgColor = e.target.value; renderCanvas(); });
+        document.getElementById('toggle-border-2px').addEventListener('change', (e) => { hasBorder2px = e.target.checked; renderCanvas(); });
+        document.getElementById('btn-rotate-90').addEventListener('click', () => { rotation = (rotation + 90) % 360; document.getElementById('rotate-degree-label').textContent = `${rotation}°`; renderCanvas(); });
+        document.getElementById('btn-reset-rotate').addEventListener('click', () => { rotation = 0; straightenAngle = 0; document.getElementById('straighten-slider').value = 0; document.getElementById('val-straighten').textContent = '0°'; document.getElementById('rotate-degree-label').textContent = '0°'; renderCanvas(); });
+        document.getElementById('straighten-slider').addEventListener('input', (e) => { straightenAngle = parseFloat(e.target.value); document.getElementById('val-straighten').textContent = `${straightenAngle}°`; renderCanvas(); });
+        document.getElementById('btn-crop').addEventListener('click', () => document.getElementById('crop-status-box').classList.toggle('hidden'));
+        document.getElementById('btn-cancel-crop').addEventListener('click', () => document.getElementById('crop-status-box').classList.add('hidden'));
+        document.getElementById('btn-crop-passport').addEventListener('click', () => {
+            const current = trayImages.find(i => i.id === selectedImageId);
+            if (!current) return;
+            const img = new Image();
+            img.onload = () => {
+                const ratio = 35 / 45;
+                let sx = 0, sy = 0, sw = img.width, sh = img.height;
+                if (sw / sh > ratio) { sw = Math.round(sh * ratio); sx = Math.round((img.width - sw) / 2); }
+                else { sh = Math.round(sw / ratio); sy = Math.round((img.height - sh) / 2); }
+                const out = document.createElement('canvas'); out.width = 413; out.height = 531;
+                out.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, out.width, out.height);
+                current.dataUrl = out.toDataURL('image/png');
                 renderTray(); renderCanvas();
-            }
+            };
+            img.src = current.dataUrl;
+        });
 
-            function renderCanvas() {
-                if (isJointMode && jointSelection.length === 2) return renderJointCanvas();
-                const current = trayImages.find(i => i.id === selectedImageId);
-                if (!current) {
-                    emptyState.classList.remove('hidden'); previewWrapper.classList.add('hidden'); downloadBtn.disabled = true;
-                    document.getElementById('canvas-image-info').textContent = 'No image selected';
-                    return;
+        document.getElementById('btn-removebg').addEventListener('click', () => {
+            document.getElementById('bg-remove-box').classList.remove('hidden');
+            const current = trayImages.find(i => i.id === selectedImageId);
+            if (!current) return;
+            const img = new Image();
+            img.onload = () => {
+                const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+                const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+                const d = g.getImageData(0, 0, c.width, c.height); const px = d.data;
+                const [rBg, gBg, bBg] = [px[0], px[1], px[2]];
+                for (let i = 0; i < px.length; i += 4) {
+                    if (Math.hypot(px[i] - rBg, px[i + 1] - gBg, px[i + 2] - bBg) < bgTolerance * 2.2) px[i + 3] = 0;
                 }
-                emptyState.classList.add('hidden'); previewWrapper.classList.remove('hidden'); downloadBtn.disabled = false;
-                document.getElementById('canvas-image-info').textContent = `${current.cin || activeCin} • ${current.note || 'Ready'}`;
-                const img = new Image();
-                img.onload = () => {
-                    const isRotated90 = rotation % 180 !== 0;
-                    const scale = isUpscaled ? 1.5 : 1;
-                    const w = Math.round(img.width * scale), h = Math.round(img.height * scale);
-                    canvas.width = isRotated90 ? h : w; canvas.height = isRotated90 ? w : h;
-                    ctx.clearRect(0, 0, canvas.width, canvas.height);
-                    if (activeBgColor) { ctx.fillStyle = activeBgColor; ctx.fillRect(0, 0, canvas.width, canvas.height); }
-                    ctx.save();
-                    ctx.translate(canvas.width / 2, canvas.height / 2);
-                    ctx.rotate(((rotation + straightenAngle) * Math.PI) / 180);
-                    ctx.filter = `brightness(${filters.brightness}%) contrast(${filters.contrast}%) saturate(${filters.saturate}%) blur(${filters.blur}px) grayscale(${filters.grayscale}%) hue-rotate(${filters.hue}deg)`;
-                    ctx.drawImage(img, -w / 2, -h / 2, w, h);
-                    ctx.restore();
-                    if (hasBorder2px) { ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4; ctx.strokeRect(2, 2, canvas.width - 4, canvas.height - 4); }
-                };
-                img.src = current.dataUrl;
-            }
-
-            function renderJointCanvas() {
-                const i1 = trayImages.find(i => i.id === jointSelection[0]), i2 = trayImages.find(i => i.id === jointSelection[1]);
-                if (!i1 || !i2) return;
-                emptyState.classList.add('hidden'); previewWrapper.classList.remove('hidden');
-                document.getElementById('joint-mode-badge').classList.remove('hidden'); downloadBtn.disabled = false;
-                const img1 = new Image(), img2 = new Image(); let loaded = 0;
-                const draw = () => {
-                    if (++loaded < 2) return;
-                    const slotW = 450, slotH = 560, gap = 16;
-                    canvas.width = slotW * 2 + gap * 3; canvas.height = slotH + gap * 2;
-                    ctx.fillStyle = activeBgColor || '#FFFFFF'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-                    ctx.drawImage(img1, gap, gap, slotW, slotH); ctx.drawImage(img2, slotW + gap * 2, gap, slotW, slotH);
-                };
-                img1.onload = draw; img2.onload = draw; img1.src = i1.dataUrl; img2.src = i2.dataUrl;
-            }
-
-            const fileInput = document.getElementById('direct-file-input');
-            document.getElementById('btn-upload-center').addEventListener('click', () => fileInput.click());
-            document.getElementById('tray-upload-tile').addEventListener('click', () => fileInput.click());
-            fileInput.addEventListener('change', async (e) => {
-                for (const file of e.target.files) {
-                    if (!file.type.startsWith('image/')) continue;
-                    const dataUrl = await readFileInstant(file);
-                    addImageToTray({ id: 'LOCAL-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), dataUrl, note: file.name, cin: activeCin, fromQR: false }, true);
-                }
-            });
-
-            document.getElementById('btn-clean-doc').addEventListener('click', async () => {
-                const current = trayImages.find(i => i.id === selectedImageId);
-                if (!current) return showToast('আগে ছবি সিলেক্ট করুন।', 'error');
-                current.dataUrl = await cleanDocumentDataUrl(current.dataUrl, straightenAngle);
+                g.putImageData(d, 0, 0); current.dataUrl = c.toDataURL('image/png');
                 renderTray(); renderCanvas();
-                showToast('ডকুমেন্ট ক্লিন ও শার্প করা হয়েছে!', 'success');
-            });
+            };
+            img.src = originalImageBackup[current.id] || current.dataUrl;
+        });
 
-            document.getElementById('btn-restore-original').addEventListener('click', () => {
-                const current = trayImages.find(i => i.id === selectedImageId);
-                if (!current || !originalImageBackup[current.id]) return;
-                current.dataUrl = originalImageBackup[current.id];
-                straightenAngle = 0; rotation = 0;
-                document.getElementById('straighten-slider').value = 0;
-                document.getElementById('val-straighten').textContent = '0°';
-                document.getElementById('rotate-degree-label').textContent = '0°';
-                renderTray(); renderCanvas();
-            });
-
-            document.getElementById('btn-enhance').addEventListener('click', () => { filters.contrast = 122; filters.brightness = 106; filters.saturate = 112; renderCanvas(); showToast('Enhance applied!', 'success'); });
-            document.getElementById('btn-upscale').addEventListener('click', () => { isUpscaled = !isUpscaled; document.getElementById('upscale-badge').classList.toggle('hidden', !isUpscaled); renderCanvas(); });
-            document.getElementById('btn-clear-tray').addEventListener('click', () => { trayImages = []; selectedImageId = null; isJointMode = false; renderTray(); renderCanvas(); });
-            document.querySelectorAll('.color-swatch').forEach(b => b.addEventListener('click', () => { activeBgColor = b.dataset.color; renderCanvas(); }));
-            document.getElementById('custom-bg-color').addEventListener('input', (e) => { activeBgColor = e.target.value; renderCanvas(); });
-            document.getElementById('toggle-border-2px').addEventListener('change', (e) => { hasBorder2px = e.target.checked; renderCanvas(); });
-            document.getElementById('btn-rotate-90').addEventListener('click', () => { rotation = (rotation + 90) % 360; document.getElementById('rotate-degree-label').textContent = `${rotation}°`; renderCanvas(); });
-            document.getElementById('btn-reset-rotate').addEventListener('click', () => { rotation = 0; straightenAngle = 0; document.getElementById('straighten-slider').value = 0; document.getElementById('val-straighten').textContent = '0°'; document.getElementById('rotate-degree-label').textContent = '0°'; renderCanvas(); });
-            document.getElementById('straighten-slider').addEventListener('input', (e) => { straightenAngle = parseFloat(e.target.value); document.getElementById('val-straighten').textContent = `${straightenAngle}°`; renderCanvas(); });
-            document.getElementById('btn-crop').addEventListener('click', () => document.getElementById('crop-status-box').classList.toggle('hidden'));
-            document.getElementById('btn-cancel-crop').addEventListener('click', () => document.getElementById('crop-status-box').classList.add('hidden'));
-            document.getElementById('btn-crop-passport').addEventListener('click', () => {
-                const current = trayImages.find(i => i.id === selectedImageId);
-                if (!current) return;
-                const img = new Image();
-                img.onload = () => {
-                    const ratio = 35 / 45;
-                    let sx = 0, sy = 0, sw = img.width, sh = img.height;
-                    if (sw / sh > ratio) { sw = Math.round(sh * ratio); sx = Math.round((img.width - sw) / 2); }
-                    else { sh = Math.round(sw / ratio); sy = Math.round((img.height - sh) / 2); }
-                    const out = document.createElement('canvas'); out.width = 413; out.height = 531;
-                    out.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, out.width, out.height);
-                    current.dataUrl = out.toDataURL('image/png');
-                    renderTray(); renderCanvas();
-                };
-                img.src = current.dataUrl;
-            });
-
-            document.getElementById('btn-removebg').addEventListener('click', () => {
-                document.getElementById('bg-remove-box').classList.remove('hidden');
-                const current = trayImages.find(i => i.id === selectedImageId);
-                if (!current) return;
-                const img = new Image();
-                img.onload = () => {
-                    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
-                    const g = c.getContext('2d'); g.drawImage(img, 0, 0);
-                    const d = g.getImageData(0, 0, c.width, c.height); const px = d.data;
-                    const [rBg, gBg, bBg] = [px[0], px[1], px[2]];
-                    for (let i = 0; i < px.length; i += 4) {
-                        if (Math.hypot(px[i] - rBg, px[i + 1] - gBg, px[i + 2] - bBg) < bgTolerance * 2.2) px[i + 3] = 0;
-                    }
-                    g.putImageData(d, 0, 0); current.dataUrl = c.toDataURL('image/png');
-                    renderTray(); renderCanvas();
-                };
-                img.src = originalImageBackup[current.id] || current.dataUrl;
-            });
-
-            const jointModal = document.getElementById('joint-modal');
-            const jointPickerGrid = document.getElementById('joint-picker-grid');
-            const confirmJointBtn = document.getElementById('btn-confirm-joint');
-            document.getElementById('btn-joint-photo').addEventListener('click', () => {
-                if (trayImages.length < 2) return showToast('অন্তত ২টি ছবি প্রয়োজন।', 'error');
-                jointSelection = []; confirmJointBtn.disabled = true; confirmJointBtn.textContent = 'Combine Selected (0/2)';
-                jointPickerGrid.innerHTML = '';
-                trayImages.forEach((item) => {
-                    const b = document.createElement('button');
-                    b.className = 'relative aspect-square rounded-xl overflow-hidden border-2 border-slate-700 cursor-pointer';
-                    b.innerHTML = `<img src="${item.dataUrl}" class="w-full h-full object-cover">`;
-                    b.addEventListener('click', () => {
-                        const idx = jointSelection.indexOf(item.id);
-                        if (idx > -1) jointSelection.splice(idx, 1);
-                        else if (jointSelection.length < 2) jointSelection.push(item.id);
-                        confirmJointBtn.disabled = jointSelection.length !== 2;
-                        confirmJointBtn.textContent = `Combine Selected (${jointSelection.length}/2)`;
-                    });
-                    jointPickerGrid.appendChild(b);
+        const jointModal = document.getElementById('joint-modal');
+        const jointPickerGrid = document.getElementById('joint-picker-grid');
+        const confirmJointBtn = document.getElementById('btn-confirm-joint');
+        document.getElementById('btn-joint-photo').addEventListener('click', () => {
+            if (trayImages.length < 2) return showToast('অন্তত ২টি ছবি প্রয়োজন।', 'error');
+            jointSelection = []; confirmJointBtn.disabled = true; confirmJointBtn.textContent = 'Combine Selected (0/2)';
+            jointPickerGrid.innerHTML = '';
+            trayImages.forEach((item) => {
+                const b = document.createElement('button');
+                b.className = 'relative aspect-square rounded-xl overflow-hidden border-2 border-slate-700 cursor-pointer';
+                b.innerHTML = `<img src="${item.dataUrl}" class="w-full h-full object-cover">`;
+                b.addEventListener('click', () => {
+                    const idx = jointSelection.indexOf(item.id);
+                    if (idx > -1) jointSelection.splice(idx, 1);
+                    else if (jointSelection.length < 2) jointSelection.push(item.id);
+                    confirmJointBtn.disabled = jointSelection.length !== 2;
+                    confirmJointBtn.textContent = `Combine Selected (${jointSelection.length}/2)`;
                 });
-                jointModal.classList.remove('hidden');
+                jointPickerGrid.appendChild(b);
             });
-            document.getElementById('btn-close-joint-modal').addEventListener('click', () => jointModal.classList.add('hidden'));
-            document.getElementById('btn-cancel-joint').addEventListener('click', () => jointModal.classList.add('hidden'));
-            confirmJointBtn.addEventListener('click', () => { isJointMode = true; jointModal.classList.add('hidden'); renderCanvas(); });
+            jointModal.classList.remove('hidden');
+        });
+        document.getElementById('btn-close-joint-modal').addEventListener('click', () => jointModal.classList.add('hidden'));
+        document.getElementById('btn-cancel-joint').addEventListener('click', () => jointModal.classList.add('hidden'));
+        confirmJointBtn.addEventListener('click', () => { isJointMode = true; jointModal.classList.add('hidden'); renderCanvas(); });
 
-            const a4Modal = document.getElementById('a4-modal');
-            const a4Canvas = document.getElementById('a4-canvas');
-            const a4Ctx = a4Canvas.getContext('2d');
-            function renderA4Sheet(mode = a4LayoutMode) {
-                a4LayoutMode = mode;
-                const A4W = 1240, A4H = 1754;
-                a4Canvas.width = A4W; a4Canvas.height = A4H;
-                a4Ctx.fillStyle = '#FFFFFF'; a4Ctx.fillRect(0, 0, A4W, A4H);
-                if (!emptyState.classList.contains('hidden')) return;
-                const im = new Image();
-                im.onload = () => {
-                    if (mode === 'doc') {
-                        const pad = 64, maxW = A4W - pad * 2, maxH = A4H - pad * 2;
-                        const scale = Math.min(maxW / im.width, maxH / im.height);
-                        const w = im.width * scale, h = im.height * scale;
-                        a4Ctx.drawImage(im, (A4W - w) / 2, (A4H - h) / 2, w, h);
-                    } else {
-                        const count = mode === 'passport8' ? 8 : (mode === 'passport12' ? 12 : 16);
-                        const cols = 4, margin = 60, gap = 24;
-                        const cellW = Math.floor((A4W - margin * 2 - gap * (cols - 1)) / cols);
-                        const cellH = Math.floor(cellW * (45 / 35));
-                        for (let i = 0; i < count; i++) {
-                            const x = margin + (i % cols) * (cellW + gap), y = margin + Math.floor(i / cols) * (cellH + gap);
-                            a4Ctx.drawImage(im, x, y, cellW, cellH);
-                            a4Ctx.strokeStyle = '#94a3b8'; a4Ctx.lineWidth = 2; a4Ctx.strokeRect(x, y, cellW, cellH);
-                        }
+        const a4Modal = document.getElementById('a4-modal');
+        const a4Canvas = document.getElementById('a4-canvas');
+        const a4Ctx = a4Canvas.getContext('2d');
+        function renderA4Sheet(mode = a4LayoutMode) {
+            a4LayoutMode = mode;
+            const A4W = 1240, A4H = 1754;
+            a4Canvas.width = A4W; a4Canvas.height = A4H;
+            a4Ctx.fillStyle = '#FFFFFF'; a4Ctx.fillRect(0, 0, A4W, A4H);
+            if (!emptyState.classList.contains('hidden')) return;
+            const im = new Image();
+            im.onload = () => {
+                if (mode === 'doc') {
+                    const pad = 64, maxW = A4W - pad * 2, maxH = A4H - pad * 2;
+                    const scale = Math.min(maxW / im.width, maxH / im.height);
+                    const w = im.width * scale, h = im.height * scale;
+                    a4Ctx.drawImage(im, (A4W - w) / 2, (A4H - h) / 2, w, h);
+                } else {
+                    const count = mode === 'passport8' ? 8 : (mode === 'passport12' ? 12 : 16);
+                    const cols = 4, margin = 60, gap = 24;
+                    const cellW = Math.floor((A4W - margin * 2 - gap * (cols - 1)) / cols);
+                    const cellH = Math.floor(cellW * (45 / 35));
+                    for (let i = 0; i < count; i++) {
+                        const x = margin + (i % cols) * (cellW + gap), y = margin + Math.floor(i / cols) * (cellH + gap);
+                        a4Ctx.drawImage(im, x, y, cellW, cellH);
+                        a4Ctx.strokeStyle = '#94a3b8'; a4Ctx.lineWidth = 2; a4Ctx.strokeRect(x, y, cellW, cellH);
                     }
-                };
-                im.src = canvas.toDataURL('image/png');
-            }
-            document.querySelectorAll('.a4-layout-btn').forEach(btn => btn.addEventListener('click', () => renderA4Sheet(btn.dataset.a4Layout)));
-            document.getElementById('btn-a4-sheet').addEventListener('click', () => {
-                if (!trayImages.length) return showToast('আগে ছবি আপলোড করুন!', 'error');
-                renderA4Sheet(a4LayoutMode); a4Modal.classList.remove('hidden');
-            });
-            document.getElementById('btn-close-a4-modal').addEventListener('click', () => a4Modal.classList.add('hidden'));
-            document.getElementById('btn-download-a4').addEventListener('click', () => {
-                const a = document.createElement('a'); a.download = `${activeCin}-A4-${a4LayoutMode}.png`; a.href = a4Canvas.toDataURL('image/png'); a.click();
-            });
-            document.getElementById('btn-print-a4').addEventListener('click', () => {
-                const w = window.open('', '_blank');
-                if (w) { w.document.write(`<img src="${a4Canvas.toDataURL('image/png')}" style="width:100%" onload="window.print();window.close();">`); w.document.close(); }
-            });
-            downloadBtn.addEventListener('click', () => {
-                const a = document.createElement('a'); a.download = `${activeCin}-photo-${Date.now()}.png`; a.href = canvas.toDataURL('image/png'); a.click();
-            });
+                }
+            };
+            im.src = canvas.toDataURL('image/png');
+        }
+        document.querySelectorAll('.a4-layout-btn').forEach(btn => btn.addEventListener('click', () => renderA4Sheet(btn.dataset.a4Layout)));
+        document.getElementById('btn-a4-sheet').addEventListener('click', () => {
+            if (!trayImages.length) return showToast('আগে ছবি আপলোড করুন!', 'error');
+            renderA4Sheet(a4LayoutMode); a4Modal.classList.remove('hidden');
+        });
+        document.getElementById('btn-close-a4-modal').addEventListener('click', () => a4Modal.classList.add('hidden'));
+        document.getElementById('btn-download-a4').addEventListener('click', () => {
+            const a = document.createElement('a'); a.download = `${activeCin}-A4-${a4LayoutMode}.png`; a.href = a4Canvas.toDataURL('image/png'); a.click();
+        });
+        document.getElementById('btn-print-a4').addEventListener('click', () => {
+            const w = window.open('', '_blank');
+            if (w) { w.document.write(`<img src="${a4Canvas.toDataURL('image/png')}" style="width:100%" onload="window.print();window.close();">`); w.document.close(); }
+        });
+        downloadBtn.addEventListener('click', () => {
+            const a = document.createElement('a'); a.download = `${activeCin}-photo-${Date.now()}.png`; a.href = canvas.toDataURL('image/png'); a.click();
+        });
 
-            function acceptIncomingPhoto(p) {
-                if (!document.getElementById('qr-live-toggle').checked || !p?.dataUrl) return;
-                addImageToTray({ id: 'QR-' + (p.createdAt || Date.now()), dataUrl: p.dataUrl, note: p.note, cin: p.cin || activeCin, fromQR: true }, true);
-                showToast(`নতুন ডকুমেন্ট এসেছে! (${p.cin || activeCin})`, 'success');
-            }
+        function acceptIncomingPhoto(p) {
+            if (!document.getElementById('qr-live-toggle').checked || !p?.dataUrl) return;
+            addImageToTray({ id: 'QR-' + (p.createdAt || Date.now()), dataUrl: p.dataUrl, note: p.note, cin: p.cin || activeCin, fromQR: true }, true);
+            showToast(`নতুন ডকুমেন্ট এসেছে! (${p.cin || activeCin})`, 'success');
+        }
 
-            if (localChannel) {
-                localChannel.onmessage = (event) => {
-                    if (event.data?.type === 'NEW_PHOTO') acceptIncomingPhoto(event.data.payload);
-                };
-            }
+        if (localChannel) {
+            localChannel.onmessage = (event) => {
+                if (event.data?.type === 'NEW_PHOTO') acceptIncomingPhoto(event.data.payload);
+            };
+        }
 
-            if (!isSandboxPreview && typeof EventSource !== 'undefined') {
-                const chunkBuckets = new Map();
-                const es = new EventSource(`${relayBase}/${encodeURIComponent(relayTopic)}/sse`);
-                es.onmessage = (ev) => {
-                    try {
-                        const outer = JSON.parse(ev.data);
-                        const msg = JSON.parse(outer.message || '{}');
-                        if (msg.type !== 'PHOTO_CHUNK') return;
-                        const bucket = chunkBuckets.get(msg.msgId) || { total: msg.total, parts: [] };
-                        bucket.parts[msg.idx] = msg.data;
-                        chunkBuckets.set(msg.msgId, bucket);
-                        if (bucket.parts.filter(Boolean).length === bucket.total) {
-                            chunkBuckets.delete(msg.msgId);
-                            acceptIncomingPhoto(JSON.parse(bucket.parts.join('')));
-                        }
-                    } catch {}
-                };
-            }
-
-            const connText = document.getElementById('connection-text');
-            if (!isSandboxPreview && typeof Peer !== 'undefined') {
+        if (!isSandboxPreview && typeof EventSource !== 'undefined') {
+            const chunkBuckets = new Map();
+            const es = new EventSource(`${relayBase}/${encodeURIComponent(relayTopic)}/sse`);
+            es.onmessage = (ev) => {
                 try {
-                    const receiverPeer = new Peer(peerServerId, peerIceConfig);
-                    receiverPeer.on('connection', (conn) => {
-                        connText.textContent = 'Mobile Connected';
-                        conn.on('data', (data) => {
-                            if (data?.type === 'NEW_PHOTO') acceptIncomingPhoto(data.payload);
-                        });
-                    });
+                    const outer = JSON.parse(ev.data);
+                    const msg = JSON.parse(outer.message || '{}');
+                    if (msg.type !== 'PHOTO_CHUNK') return;
+                    const bucket = chunkBuckets.get(msg.msgId) || { total: msg.total, parts: [] };
+                    bucket.parts[msg.idx] = msg.data;
+                    chunkBuckets.set(msg.msgId, bucket);
+                    if (bucket.parts.filter(Boolean).length === bucket.total) {
+                        chunkBuckets.delete(msg.msgId);
+                        acceptIncomingPhoto(JSON.parse(bucket.parts.join('')));
+                    }
                 } catch {}
-            }
-
-            refreshQrCodeDisplay();
+            };
         }
+
+        const connText = document.getElementById('connection-text');
+        if (!isSandboxPreview && typeof Peer !== 'undefined') {
+            try {
+                const receiverPeer = new Peer(peerServerId, peerIceConfig);
+                receiverPeer.on('connection', (conn) => {
+                    connText.textContent = 'Mobile Connected';
+                    conn.on('data', (data) => {
+                        if (data?.type === 'NEW_PHOTO') acceptIncomingPhoto(data.payload);
+                    });
+                });
+            } catch {}
+        }
+
+        refreshQrCodeDisplay();
     </script>
 </body>
 </html>

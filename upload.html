@@ -7,7 +7,7 @@
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: #0b1220; color: #f1f5f9; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
-    .card { width: 100%; max-width: 420px; background: #111b2e; border: 1px solid #24344d; border-radius: 18px; padding: 20px; }
+    .card { width: 100%; max-width: 420px; background: #111b2e; border: 1px solid #24344d; border-radius: 18px; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,.45); }
     h1 { margin: 0 0 6px; font-size: 20px; text-align: center; }
     .meta { text-align: center; font-size: 12px; color: #94a3b8; margin-bottom: 14px; }
     .meta b { color: #38bdf8; font-family: monospace; }
@@ -24,6 +24,7 @@
     .btn:disabled { opacity: .5; cursor: not-allowed; }
     .status { margin-top: 12px; font-size: 12px; padding: 10px 12px; border-radius: 10px; background: #090f1a; border: 1px solid #24344d; color: #a7f3d0; word-break: break-word; }
     .status.err { color: #fecaca; border-color: #7f1d1d; background: #2a0d12; }
+    .hint { margin-top: 10px; font-size: 11px; color: #94a3b8; text-align: center; }
   </style>
 </head>
 <body>
@@ -44,6 +45,7 @@
     <input id="noteInput" type="text" placeholder="নাম বা নোট লিখুন (ঐচ্ছিক)" />
     <button id="sendBtn" class="btn" type="button">পাঠিয়ে দিন (Send)</button>
     <div id="statusBox" class="status">রেডি — Camera বা Gallery থেকে ছবি সিলেক্ট করুন</div>
+    <div class="hint">মাল্টি-রিলে অটো-fallback সক্রিয় (text/plain POST)</div>
   </div>
 
   <script>
@@ -51,7 +53,14 @@
     const sessionId = params.get('session') || 'DEFAULT';
     const cin = params.get('cin') || 'CIN-0000';
     const topic = `boishaki-qr-${sessionId.toLowerCase()}`;
-    const relayBase = 'https://ntfy.sh';
+
+    // একাধিক রিলে তালিকা (প্রথমটি ফেল করলে পরেরটিতে fallback হবে)
+    const RELAYS = [
+      'https://ntfy.sh',
+      'https://ntfy.sh',
+      'https://api.ntfy.sh'
+    ];
+
     const channel = ('BroadcastChannel' in window) ? new BroadcastChannel(`qr_studio_${sessionId}`) : null;
 
     document.getElementById('cinLabel').textContent = cin;
@@ -70,6 +79,7 @@
     let currentDataUrl = null;
     let objectUrl = null;
     let sending = false;
+    let activeRelayBase = RELAYS[0];
 
     function setStatus(msg, isErr = false) {
       statusBox.textContent = msg;
@@ -110,22 +120,33 @@
       });
     }
 
-    async function postChunkWithRetry(body, retries = 2) {
-      for (let attempt = 0; attempt <= retries; attempt++) {
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 10000);
-        try {
-          const res = await fetch(`${relayBase}/${encodeURIComponent(topic)}`, {
-            method: 'POST',
-            body,
-            signal: ctrl.signal
-          });
-          clearTimeout(timer);
-          if (res.ok) return true;
-        } catch {
-          clearTimeout(timer);
+    async function postChunkMultiRelay(body, retriesPerRelay = 1) {
+      const orderedRelays = [
+        activeRelayBase,
+        ...RELAYS.filter(r => r !== activeRelayBase)
+      ];
+
+      for (const base of orderedRelays) {
+        for (let attempt = 0; attempt <= retriesPerRelay; attempt++) {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 10000);
+          try {
+            const res = await fetch(`${base}/${encodeURIComponent(topic)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+              body,
+              signal: ctrl.signal
+            });
+            clearTimeout(timer);
+            if (res.ok) {
+              activeRelayBase = base;
+              return true;
+            }
+          } catch {
+            clearTimeout(timer);
+          }
+          await new Promise(r => setTimeout(r, 350 * (attempt + 1)));
         }
-        await new Promise(r => setTimeout(r, 350));
       }
       return false;
     }
@@ -147,8 +168,8 @@
           msgId, idx: i, total,
           data: raw.slice(i * chunkSize, (i + 1) * chunkSize)
         });
-        const ok = await postChunkWithRetry(body);
-        if (!ok) throw new Error(`Relay chunk ${i + 1} failed`);
+        const ok = await postChunkMultiRelay(body);
+        if (!ok) throw new Error(`সব রিলেতে chunk ${i + 1} ব্যর্থ হয়েছে`);
       }
     }
 
